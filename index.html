@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>Access Unity — Accessibility Platform</title>
+<style>
+/* ═══ RESET ═══ */
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow-x:hidden;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#06040f;color:#f0f4ff;min-height:100vh;}
+
+/* ═══ FLOATING EMOJI BACKGROUND ═══ */
+#ebg{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:hidden;}
+.ei{position:absolute;bottom:-60px;opacity:0;animation:floatUp linear infinite;pointer-events:none;filter:drop-shadow(0 0 5px rgba(167,139,250,.45));}
+@keyframes floatUp{0%{transform:translateY(0) rotate(0deg) scale(.8);opacity:0;}8%{opacity:.17;}88%{opacity:.12;}100%{transform:translateY(-110vh) rotate(360deg) scale(1.1);opacity:0;}}
+#bglow{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(ellipse 65% 50% at 20% 20%,rgba(88,28,220,.18) 0%,transparent 65%),
+             radial-gradient(ellipse 55% 65% at 82% 80%,rgba(14,116,144,.14) 0%,transparent 65%);}
+
+/* ═══ PAGE SYSTEM ═══ */
+.pg{display:none;position:relative;z-index:10;min-height:100vh;}
+.pg.on{display:block;}
+.pgc{display:none;flex-direction:column;justify-content:center;align-items:center;min-height:100vh;padding:24px 18px;}
+.pgc.on{display:flex;}
+
+/* ═══ LOGIN BOX ═══ */
+.lbox{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:26px;
+  padding:42px 28px 36px;width:100%;max-width:400px;text-align:center;
+  backdrop-filter:blur(24px);box-shadow:0 28px 70px rgba(0,0,0,.55);}
+.l-icon{font-size:76px;display:block;margin-bottom:12px;animation:iGlow 3s ease-in-out infinite;}
+@keyframes iGlow{0%,100%{filter:drop-shadow(0 0 10px rgba(167,139,250,.85));transform:scale(1);}
+  50%{filter:drop-shadow(0 0 24px rgba(56,189,248,1));transform:scale(1.09);}}
+.l-brand{font-size:32px;font-weight:900;letter-spacing:5px;text-transform:uppercase;
+  background:linear-gradient(135deg,#a78bfa,#38bdf8,#f472b6);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:4px;}
+.l-sub{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#7a8aaa;margin-bottom:6px;}
+.l-tag{font-size:13px;color:rgba(167,139,250,.82);font-style:italic;margin-bottom:28px;line-height:1.6;}
+
+/* ═══ INPUTS ═══ */
+.fi{width:100%;padding:14px 16px;margin:5px 0;background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.16);border-radius:12px;color:#f0f4ff;font-size:16px;
+  outline:none;transition:border-color .2s,box-shadow .2s;}
+.fi:focus{border-color:rgba(167,139,250,.65);box-shadow:0 0 0 3px rgba(167,139,250,.12);}
+.fi::placeholder{color:rgba(200,210,240,.38);}
+
+/* ═══ BUTTONS ═══ */
+.mbtn{width:100%;padding:16px;font-size:18px;font-weight:900;letter-spacing:2.5px;text-transform:uppercase;
+  border:none;border-radius:12px;background:linear-gradient(135deg,#7c3aed,#2563eb);
+  color:#fff;cursor:pointer;margin-top:12px;box-shadow:0 5px 22px rgba(124,58,237,.5);
+  transition:transform .12s;-webkit-tap-highlight-color:transparent;}
+.mbtn:active{transform:scale(.95);}
+.sbtn{width:100%;padding:13px;font-size:15px;font-weight:900;letter-spacing:1px;text-transform:uppercase;
+  border:none;border-radius:12px;background:linear-gradient(135deg,#5b21b6,#1d4ed8);
+  color:#fff;cursor:pointer;margin-top:8px;transition:transform .1s;-webkit-tap-highlight-color:transparent;}
+.sbtn:active{transform:scale(.97);}
+.abtn{width:100%;padding:14px 16px;font-size:14px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;
+  margin:5px 0;border-radius:12px;border:1px solid rgba(255,255,255,.11);
+  background:rgba(255,255,255,.06);color:#f0f4ff;cursor:pointer;transition:all .14s;
+  -webkit-tap-highlight-color:transparent;text-align:left;display:flex;align-items:center;gap:12px;}
+.abtn:active{transform:scale(.97);background:rgba(167,139,250,.2);}
+.abtn.red{border-color:rgba(248,113,113,.4);background:rgba(239,68,68,.1);animation:rP 2.2s ease-in-out infinite;}
+@keyframes rP{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.4);}50%{box-shadow:0 0 0 10px rgba(239,68,68,0);}}
+.green-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;
+  background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border:none;
+  border-radius:10px;font-size:14px;font-weight:800;cursor:pointer;text-decoration:none;
+  margin-top:6px;-webkit-tap-highlight-color:transparent;}
+.green-btn:active{transform:scale(.96);}
+.del-btn{display:inline-flex;align-items:center;padding:5px 10px;background:rgba(239,68,68,.15);
+  color:#f87171;border:1px solid rgba(239,68,68,.3);border-radius:8px;font-size:12px;
+  font-weight:700;cursor:pointer;margin-top:6px;margin-left:8px;}
+
+/* ═══ LANG PAGE ═══ */
+.lang-box{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:24px;
+  padding:32px 22px 28px;width:100%;max-width:400px;backdrop-filter:blur(22px);box-shadow:0 20px 60px rgba(0,0,0,.5);}
+.lang-opt{display:flex;align-items:center;gap:14px;padding:14px 16px;margin:8px 0;border-radius:14px;
+  border:2px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);
+  cursor:pointer;transition:all .18s;-webkit-tap-highlight-color:transparent;}
+.lang-opt.chosen{border-color:rgba(167,139,250,.7);background:rgba(167,139,250,.14);}
+.lang-opt .flag{font-size:30px;flex-shrink:0;}
+.lang-opt .ln{font-size:16px;font-weight:800;color:#f0f4ff;}
+.lang-opt .lh{font-size:11px;color:#7a8aaa;margin-top:2px;}
+.lang-opt .lck{margin-left:auto;font-size:20px;opacity:0;transition:opacity .18s;}
+.lang-opt.chosen .lck{opacity:1;}
+
+/* ═══ WELCOME SCREEN ═══ */
+#pg-wlc{display:none;position:fixed;inset:0;z-index:999;flex-direction:column;
+  justify-content:center;align-items:center;background:rgba(6,4,15,.97);
+  text-align:center;padding:30px;backdrop-filter:blur(12px);}
+#pg-wlc.on{display:flex;}
+.wic{font-size:88px;margin-bottom:16px;animation:iGlow 2s ease-in-out infinite;}
+.wun{font-size:14px;font-weight:700;letter-spacing:2px;color:#7a8aaa;text-transform:uppercase;margin-bottom:8px;}
+.wmg{font-size:23px;font-weight:900;line-height:1.4;margin-bottom:8px;
+  background:linear-gradient(135deg,#a78bfa,#38bdf8,#f472b6);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.wsb{font-size:13px;color:#7a8aaa;margin-bottom:24px;}
+.wbar{width:220px;height:5px;background:rgba(255,255,255,.1);border-radius:5px;overflow:hidden;}
+.wfill{height:100%;width:0%;border-radius:5px;background:linear-gradient(90deg,#a78bfa,#38bdf8,#f472b6);}
+
+/* ═══ MAIN APP ═══ */
+#pg-app{display:none;padding:0;}
+#pg-app.on{display:block;}
+#topbar{position:sticky;top:0;z-index:820;background:rgba(6,4,15,.95);backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(167,139,250,.2);padding:9px 14px;
+  display:flex;align-items:center;justify-content:space-between;}
+.tb-t{font-size:15px;font-weight:900;letter-spacing:.5px;
+  background:linear-gradient(135deg,#a78bfa,#38bdf8);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.tb-u{font-size:11px;color:#7a8aaa;margin-top:1px;}
+#btn-rp{background:none;border:none;font-size:22px;cursor:pointer;padding:4px;-webkit-tap-highlight-color:transparent;}
+
+#anav{position:sticky;top:46px;z-index:810;background:rgba(6,4,15,.92);backdrop-filter:blur(16px);
+  border-bottom:1px solid rgba(255,255,255,.06);padding:3px;
+  display:flex;flex-wrap:nowrap;gap:2px;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+#anav::-webkit-scrollbar{display:none;}
+#anav button{flex:0 0 auto;padding:8px 7px;min-width:62px;border:none;background:transparent;
+  color:#7a8aaa;font-size:10.5px;font-weight:700;letter-spacing:.2px;cursor:pointer;
+  border-radius:6px;transition:all .15s;text-transform:uppercase;
+  -webkit-tap-highlight-color:transparent;white-space:nowrap;}
+#anav button.on,#anav button:active{background:rgba(167,139,250,.22);color:#c4b5fd;}
+
+#marea{padding:18px 16px 130px;}
+.mod{display:none;}
+.mod.on{display:block;animation:mIn .28s ease;}
+@keyframes mIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+/* ═══ MODULE STYLES ═══ */
+.mt{font-size:23px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;
+  margin-bottom:6px;margin-top:2px;
+  background:linear-gradient(135deg,#a78bfa,#38bdf8,#f472b6);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.md{font-size:13px;color:#7a8aaa;margin-bottom:14px;line-height:1.5;}
+.ms{font-size:13px;font-weight:700;color:#38bdf8;text-transform:uppercase;
+  letter-spacing:1px;margin:18px 0 8px;padding-left:8px;border-left:3px solid #38bdf8;}
+.gc{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  border-radius:14px;padding:14px 16px;margin:8px 0;transition:all .15s;}
+.gc:active{transform:scale(.98);}
+.gc b{font-size:15px;font-weight:800;color:#f0f4ff;display:block;margin-bottom:3px;}
+.gc small{font-size:12px;color:#7a8aaa;display:block;margin-bottom:8px;line-height:1.4;}
+.gc a.ext{display:inline-block;padding:6px 14px;background:rgba(56,189,248,.13);
+  border:1px solid rgba(56,189,248,.3);color:#38bdf8;text-decoration:none;
+  font-weight:700;font-size:13px;border-radius:8px;}
+.fta{width:100%;padding:13px 14px;margin:6px 0;font-size:15px;border-radius:12px;
+  border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);
+  color:#f0f4ff;outline:none;min-height:100px;resize:vertical;}
+.fta::placeholder{color:rgba(200,210,240,.35);}
+.fta:focus{border-color:rgba(167,139,250,.5);}
+.stst{font-size:13px;font-weight:700;min-height:20px;margin:5px 0;}
+
+/* ═══ MOOD ═══ */
+.mood-row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;}
+.mb{flex:1;min-width:52px;padding:12px 6px;border:2px solid rgba(255,255,255,.1);
+  background:rgba(255,255,255,.05);border-radius:12px;font-size:22px;cursor:pointer;
+  text-align:center;transition:all .15s;-webkit-tap-highlight-color:transparent;}
+.mb:active,.mb.pk{border-color:rgba(167,139,250,.6);background:rgba(167,139,250,.18);transform:scale(1.08);}
+.mbl{font-size:9px;color:#7a8aaa;display:block;margin-top:3px;font-weight:700;}
+.mentry{background:rgba(255,255,255,.05);border-radius:10px;padding:10px 14px;margin:6px 0;
+  font-size:13px;color:#c4cfee;display:flex;justify-content:space-between;align-items:center;}
+
+/* ═══ HEALTH ═══ */
+.hgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;}
+.hcard{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  border-radius:14px;padding:14px;text-align:center;}
+.hv{font-size:26px;font-weight:900;background:linear-gradient(135deg,#a78bfa,#38bdf8);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hl{font-size:10px;color:#7a8aaa;text-transform:uppercase;letter-spacing:.5px;margin-top:3px;}
+
+/* ═══ SIGN LANGUAGE CARD ═══ */
+.sign-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;}
+.sign-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  border-radius:14px;padding:16px;text-align:center;cursor:pointer;transition:all .15s;
+  -webkit-tap-highlight-color:transparent;}
+.sign-card:active{transform:scale(.97);border-color:rgba(167,139,250,.5);}
+.sign-emoji{font-size:36px;display:block;margin-bottom:6px;}
+.sign-label{font-size:13px;font-weight:700;color:#f0f4ff;}
+.sign-word{font-size:11px;color:#7a8aaa;margin-top:2px;}
+
+/* ═══ NEWS CARD ═══ */
+.news-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  border-radius:14px;padding:14px 16px;margin:8px 0;cursor:pointer;}
+.news-card:active{transform:scale(.98);}
+.news-tag{display:inline-block;padding:2px 8px;border-radius:6px;
+  font-size:10px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px;}
+.news-tag.welfare{background:rgba(167,139,250,.2);color:#a78bfa;}
+.news-tag.health{background:rgba(56,189,248,.2);color:#38bdf8;}
+.news-tag.jobs{background:rgba(52,211,153,.2);color:#34d399;}
+.news-title{font-size:14px;font-weight:800;color:#f0f4ff;margin-bottom:4px;line-height:1.4;}
+.news-desc{font-size:12px;color:#7a8aaa;line-height:1.4;}
+
+/* ═══ TRANSPORT CARD ═══ */
+.transport-badge{display:inline-block;padding:4px 10px;border-radius:8px;
+  font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+.t-blue{background:rgba(56,189,248,.2);color:#38bdf8;border:1px solid rgba(56,189,248,.3);}
+.t-green{background:rgba(52,211,153,.2);color:#34d399;border:1px solid rgba(52,211,153,.3);}
+.t-yellow{background:rgba(251,191,36,.2);color:#fbbf24;border:1px solid rgba(251,191,36,.3);}
+
+/* ═══ TOAST ═══ */
+#toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-90px);
+  z-index:9999;background:rgba(16,10,36,.97);border:1px solid rgba(167,139,250,.4);
+  border-radius:14px;padding:13px 20px;font-size:14px;font-weight:700;color:#f0f4ff;
+  display:flex;align-items:center;gap:10px;box-shadow:0 8px 32px rgba(0,0,0,.5);
+  transition:transform .35s cubic-bezier(.32,1,.18,1);max-width:320px;width:90%;}
+#toast.show{transform:translateX(-50%) translateY(0);}
+
+/* ═══ CHATBOT ═══ */
+#cfab{position:fixed;bottom:24px;right:20px;z-index:1000;width:60px;height:60px;
+  border-radius:50%;border:none;background:linear-gradient(135deg,#7c3aed,#0ea5e9);
+  color:#fff;font-size:26px;cursor:pointer;box-shadow:0 6px 28px rgba(124,58,237,.6);
+  display:none;align-items:center;justify-content:center;transition:transform .15s;
+  -webkit-tap-highlight-color:transparent;}
+#cfab:active{transform:scale(.9);}
+.fr{position:absolute;inset:-5px;border-radius:50%;border:2px solid rgba(167,139,250,.35);animation:fR 2s ease-in-out infinite;}
+@keyframes fR{0%,100%{transform:scale(1);opacity:.6;}50%{transform:scale(1.18);opacity:0;}}
+.fl{position:absolute;top:-8px;right:-6px;background:linear-gradient(135deg,#f472b6,#e879f9);
+  color:#fff;font-size:9px;font-weight:900;padding:2px 6px;border-radius:10px;}
+#cpanel{position:fixed;bottom:0;left:0;right:0;z-index:1100;background:rgba(7,5,22,.97);
+  border-top:1px solid rgba(167,139,250,.26);border-radius:24px 24px 0 0;
+  height:72vh;max-height:580px;display:none;flex-direction:column;
+  backdrop-filter:blur(24px);box-shadow:0 -10px 50px rgba(0,0,0,.55);
+  transform:translateY(100%);transition:transform .3s cubic-bezier(.32,1,.18,1);}
+#cpanel.open{display:flex;transform:translateY(0);}
+.ch{padding:15px 18px 11px;border-bottom:1px solid rgba(255,255,255,.07);
+  display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.cav{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#0ea5e9);
+  display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.cbn{font-size:15px;font-weight:800;color:#f0f4ff;}
+.cbs{font-size:11px;color:#34d399;font-weight:600;}
+.cx{background:rgba(255,255,255,.08);border:none;color:#9aaac8;font-size:18px;cursor:pointer;
+  width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-left:auto;}
+#cmsgs{flex:1;overflow-y:auto;padding:14px 14px 6px;display:flex;flex-direction:column;gap:10px;}
+#cmsgs::-webkit-scrollbar{width:3px;}
+#cmsgs::-webkit-scrollbar-thumb{background:rgba(167,139,250,.3);border-radius:4px;}
+.msg{max-width:85%;padding:11px 14px;font-size:14px;line-height:1.55;word-break:break-word;}
+.msg.bot{background:rgba(167,139,250,.12);border:1px solid rgba(167,139,250,.2);
+  color:#e0e8ff;align-self:flex-start;border-radius:4px 16px 16px 16px;}
+.msg.usr{background:linear-gradient(135deg,rgba(124,58,237,.45),rgba(14,165,233,.4));
+  border:1px solid rgba(167,139,250,.22);color:#fff;align-self:flex-end;border-radius:16px 4px 16px 16px;}
+.msg.typ{color:#6b7a99;font-style:italic;background:rgba(255,255,255,.04);}
+#cchips{display:flex;gap:6px;padding:8px 14px 4px;overflow-x:auto;flex-shrink:0;}
+#cchips::-webkit-scrollbar{display:none;}
+.chip{flex-shrink:0;padding:6px 12px;background:rgba(167,139,250,.12);
+  border:1px solid rgba(167,139,250,.25);color:#c4b5fd;font-size:12px;font-weight:700;
+  border-radius:20px;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;}
+.chip:active{background:rgba(167,139,250,.3);}
+.cir{display:flex;gap:8px;padding:10px 12px 18px;border-top:1px solid rgba(255,255,255,.06);flex-shrink:0;}
+#cin{flex:1;padding:12px 15px;font-size:15px;background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.13);border-radius:14px;color:#f0f4ff;outline:none;}
+#cin::placeholder{color:rgba(200,210,240,.35);}
+#cin:focus{border-color:rgba(167,139,250,.5);}
+#csend{padding:11px 16px;border:none;border-radius:14px;
+  background:linear-gradient(135deg,#7c3aed,#0ea5e9);color:#fff;font-size:20px;cursor:pointer;}
+</style>
+</head>
+<body>
+
+<div id="ebg"></div>
+<div id="bglow"></div>
+<div id="toast"><span id="tic">💊</span><span id="tmg"></span></div>
+
+<!-- ══════════════════════════
+  STEP 1 — LOGIN (name only)
+══════════════════════════ -->
+<div id="pg-login" class="pgc on">
+  <div class="lbox">
+    <span class="l-icon">♿</span>
+    <div class="l-brand">ACCESS UNITY</div>
+    <div class="l-sub">Unified Accessibility Platform</div>
+    <div class="l-tag">Voice-powered support for<br>persons with disabilities</div>
+    <input id="inp-name" class="fi" placeholder="Enter your name" type="text" autocomplete="off">
+    <button class="mbtn" id="btn-login">LOGIN &nbsp;→</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════
+  STEP 2 — LANGUAGE
+══════════════════════════ -->
+<div id="pg-lang" class="pgc">
+  <div class="lang-box">
+    <div class="mt" style="-webkit-text-fill-color:unset;color:#f0f4ff;">🌐 Select Language</div>
+    <div class="md">Choose the language. The app will welcome you in that language.</div>
+    <div class="lang-opt chosen" data-lang="en-IN">
+      <span class="flag">🇬🇧</span>
+      <div><div class="ln">English</div><div class="lh">Welcome to Access Unity!</div></div>
+      <span class="lck">✅</span>
+    </div>
+    <div class="lang-opt" data-lang="ta-IN">
+      <span class="flag">🇮🇳</span>
+      <div><div class="ln">Tamil — தமிழ்</div><div class="lh">அணுகல் ஒற்றுமைக்கு வரவேற்கிறோம்!</div></div>
+      <span class="lck">✅</span>
+    </div>
+    <div class="lang-opt" data-lang="hi-IN">
+      <span class="flag">🇮🇳</span>
+      <div><div class="ln">Hindi — हिंदी</div><div class="lh">एक्सेस यूनिटी में आपका स्वागत!</div></div>
+      <span class="lck">✅</span>
+    </div>
+    <button class="mbtn" id="btn-cont" style="margin-top:20px;">CONTINUE &nbsp;→</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════
+  WELCOME SCREEN
+══════════════════════════ -->
+<div id="pg-wlc" class="pg">
+  <span class="wic">♿</span>
+  <div class="wun" id="wun"></div>
+  <div class="wmg" id="wmg"></div>
+  <div class="wsb" id="wsb"></div>
+  <div class="wbar"><div class="wfill" id="wfill"></div></div>
+</div>
+
+<!-- ══════════════════════════
+  STEP 3 — MAIN APP
+══════════════════════════ -->
+<div id="pg-app" class="pg">
+  <div id="topbar">
+    <div>
+      <div class="tb-t">♿ ACCESS UNITY</div>
+      <div class="tb-u" id="tbu">Welcome!</div>
+    </div>
+    <button id="btn-rp" title="Read page aloud">🔊</button>
+  </div>
+
+  <nav id="anav">
+    <button data-m="m-stt"  data-i18n="nav-stt">🎤 Speech</button>
+    <button data-m="m-tts"  data-i18n="nav-tts">🔊 Speak</button>
+    <button data-m="m-auto" data-i18n="nav-auto">💬 Phrases</button>
+    <button data-m="m-govt" data-i18n="nav-govt">🏛 Schemes</button>
+    <button data-m="m-ngo"  data-i18n="nav-ngo">🤝 NGOs</button>
+    <button data-m="m-school" data-i18n="nav-school">🏫 Schools</button>
+    <button data-m="m-hospital" data-i18n="nav-hosp">🏥 Hospital</button>
+    <button data-m="m-medicine" data-i18n="nav-med">💊 Medicine</button>
+    <button data-m="m-donation" data-i18n="nav-don">❤️ Donate</button>
+    <button data-m="m-job"  data-i18n="nav-job">💼 Jobs</button>
+    <button data-m="m-sign" data-i18n="nav-sign">🤟 Sign Lang</button>
+    <button data-m="m-health" data-i18n="nav-health">🩺 Health</button>
+    <button data-m="m-reminder" data-i18n="nav-rem">⏰ Reminder</button>
+    <button data-m="m-emergency" data-i18n="nav-emg">🚨 Emergency</button>
+    <button data-m="m-profile" data-i18n="nav-prof">👤 Profile</button>
+  </nav>
+
+  <div id="marea">
+
+    <!-- ── Speech to Text ── -->
+    <div id="m-stt" class="mod on">
+      <div class="mt" data-i18n="stt-title">🎤 Speech to Text</div>
+      <div class="md" data-i18n="stt-desc">Tap the button and speak — your words appear automatically below.</div>
+      <button class="abtn" id="btn-stt"><span>🎙</span><span data-i18n="stt-btn">TAP TO START SPEAKING</span></button>
+      <div class="stst" id="stst"></div>
+      <textarea class="fta" id="stt-out" data-i18n-ph="stt-ph" placeholder="Your spoken words appear here..." readonly></textarea>
+      <button class="sbtn" onclick="document.getElementById('stt-out').value=''" data-i18n="btn-clear">🗑 CLEAR</button>
+    </div>
+
+    <!-- ── Text to Speech ── -->
+    <div id="m-tts" class="mod">
+      <div class="mt" data-i18n="tts-title">🔊 Text to Speech</div>
+      <div class="md" data-i18n="tts-desc">Type any text below and tap Speak — the app reads it aloud in your chosen language.</div>
+      <textarea class="fta" id="tts-in" data-i18n-ph="tts-ph" placeholder="Type text here to hear it spoken..."></textarea>
+      <button class="abtn" id="btn-tts"><span>🔊</span><span data-i18n="tts-btn">SPEAK NOW</span></button>
+      <button class="abtn" id="btn-stop"><span>⏹</span><span data-i18n="tts-stop">STOP SPEAKING</span></button>
+    </div>
+
+    <!-- ── Auto Phrases ── -->
+    <div id="m-auto" class="mod">
+      <div class="mt" data-i18n="auto-title">💬 Quick Phrases</div>
+      <div class="md" data-i18n="auto-desc">Tap any phrase — it speaks instantly in your chosen language. Very useful in emergencies.</div>
+      <button class="abtn" data-ph="help"><span>🆘</span><span data-i18n="ph-help">HELP ME PLEASE</span></button>
+      <button class="abtn" data-ph="water"><span>💧</span><span data-i18n="ph-water">I NEED WATER</span></button>
+      <button class="abtn" data-ph="food"><span>🍽</span><span data-i18n="ph-food">I NEED FOOD</span></button>
+      <button class="abtn" data-ph="bathroom"><span>🚻</span><span data-i18n="ph-bath">I NEED BATHROOM</span></button>
+      <button class="abtn" data-ph="pain"><span>😣</span><span data-i18n="ph-pain">I AM IN PAIN</span></button>
+      <button class="abtn" data-ph="medicine"><span>💊</span><span data-i18n="ph-med">I NEED MEDICINE</span></button>
+      <button class="abtn" data-ph="cold"><span>🥶</span><span data-i18n="ph-cold">I AM FEELING COLD</span></button>
+      <button class="abtn" data-ph="tired"><span>😴</span><span data-i18n="ph-tired">I AM VERY TIRED</span></button>
+      <button class="abtn" data-ph="call"><span>📞</span><span data-i18n="ph-call">PLEASE CALL MY FAMILY</span></button>
+      <button class="abtn" data-ph="emergency"><span>🚨</span><span data-i18n="ph-emg">EMERGENCY — HELP NOW!</span></button>
+    </div>
+
+    <!-- ── Govt Schemes ── -->
+    <div id="m-govt" class="mod">
+      <div class="mt" data-i18n="govt-title">🏛 Government Schemes</div>
+      <div class="md" data-i18n="govt-desc">Tap any scheme to open the official website and apply.</div>
+      <div class="gc"><b>UDID Card</b><small>Unique Disability ID for 40%+ disability — required for all PwD government benefits.</small><a href="https://www.swavlambancard.gov.in" target="_blank" class="ext">Apply Now →</a></div>
+      <div class="gc"><b>ADIP Scheme</b><small>Free wheelchairs, hearing aids, crutches, braille kits for low-income PwD.</small><a href="https://socialjustice.gov.in/schemes/adip-scheme" target="_blank" class="ext">Apply Now →</a></div>
+      <div class="gc"><b>NHFDC Loan</b><small>Low-interest business loans for PwD entrepreneurs.</small><a href="https://www.nhfdc.nic.in" target="_blank" class="ext">Apply Now →</a></div>
+      <div class="gc"><b>Scholarship for PwD</b><small>Education scholarships for disabled students at school and college.</small><a href="https://scholarships.gov.in" target="_blank" class="ext">Apply Now →</a></div>
+      <div class="gc"><b>Skill India for PwD</b><small>Free skill training and government certification for disabled job seekers.</small><a href="https://www.skillindia.gov.in" target="_blank" class="ext">Apply Now →</a></div>
+      <div class="gc"><b>National Career Service</b><small>Register for 3% PwD-reserved government jobs.</small><a href="https://www.ncs.gov.in" target="_blank" class="ext">Apply Now →</a></div>
+      <div class="gc"><b>Ayushman Bharat</b><small>Free healthcare up to ₹5 lakh/year for BPL disabled families.</small><a href="https://www.pmjay.gov.in" target="_blank" class="ext">Apply Now →</a></div>
+      <div class="gc"><b>Accessible India</b><small>Making public spaces, transport and buildings accessible for all PwD.</small><a href="https://accessibleindia.gov.in" target="_blank" class="ext">Details →</a></div>
+      <div class="gc"><b>PM Awas Yojana</b><small>Affordable housing scheme with priority for PwD families.</small><a href="https://pmaymis.gov.in" target="_blank" class="ext">Apply Now →</a></div>
+      <div class="gc"><b>Railway Concession</b><small>Up to 75% discount on train fares with PwD certificate.</small><a href="https://indianrailways.gov.in" target="_blank" class="ext">Details →</a></div>
+    </div>
+
+    <!-- ── NGOs ── -->
+    <div id="m-ngo" class="mod">
+      <div class="mt" data-i18n="ngo-title">🤝 Verified NGOs</div>
+      <div class="md" data-i18n="ngo-desc">Trusted organisations supporting persons with disabilities across India.</div>
+      <div class="gc"><b>Enable India</b><small>Employment and livelihood for PwD across 10+ disability types.</small><a href="https://www.enableindia.org" target="_blank" class="ext">Visit →</a></div>
+      <div class="gc"><b>Amar Seva Sangam</b><small>Rehabilitation, education and community support for disabled individuals.</small><a href="https://www.amarseva.org" target="_blank" class="ext">Visit →</a></div>
+      <div class="gc"><b>Sense India</b><small>Support for deafblind individuals and their families.</small><a href="https://www.senseindia.org" target="_blank" class="ext">Visit →</a></div>
+      <div class="gc"><b>Vidya Sagar</b><small>Education and therapy programs for disabled children in Chennai.</small><a href="https://www.vidyasagar.co.in" target="_blank" class="ext">Visit →</a></div>
+      <div class="gc"><b>Deaf Foundation</b><small>Sign language training and advocacy for the deaf community.</small><a href="https://www.deaffoundation.org" target="_blank" class="ext">Visit →</a></div>
+      <div class="gc"><b>Action for Autism</b><small>India's first autism NGO — support and inclusive education.</small><a href="https://www.autism-india.org" target="_blank" class="ext">Visit →</a></div>
+      <div class="gc"><b>Spastics Society of India</b><small>Comprehensive support for persons with cerebral palsy.</small><a href="https://www.spasticssocietyofindia.org" target="_blank" class="ext">Visit →</a></div>
+    </div>
+
+    <!-- ── Schools ── -->
+    <div id="m-school" class="mod">
+      <div class="mt" data-i18n="school-title">🏫 Special Schools</div>
+      <div class="md" data-i18n="school-desc">Inclusive and special education resources for disabled students.</div>
+      <div class="gc"><b>Samagra Shiksha</b><small>Government inclusive education covering all disability types from primary to senior level.</small><a href="https://samagra.education.gov.in" target="_blank" class="ext">Visit →</a></div>
+      <div class="gc"><b>Ministry of Education</b><small>National policies, scholarships and resources for disabled students.</small><a href="https://www.education.gov.in" target="_blank" class="ext">Visit →</a></div>
+      <div class="gc"><b>Vidya Sagar School</b><small>Chennai special school — therapy, education and vocational training.</small><a href="https://www.vidyasagar.co.in" target="_blank" class="ext">Visit →</a></div>
+      <div class="gc"><b>National Institute for Blind</b><small>Dedicated education institute for visually impaired students.</small><a href="https://www.nivh.gov.in" target="_blank" class="ext">Visit →</a></div>
+      <div class="gc"><b>Ali Yavar Jung Institute</b><small>National institute for hearing impaired persons.</small><a href="https://www.ayjnihh.nic.in" target="_blank" class="ext">Visit →</a></div>
+    </div>
+
+    <!-- ── Hospitals ── -->
+    <div id="m-hospital" class="mod">
+      <div class="mt" data-i18n="hosp-title">🏥 Hospitals</div>
+      <div class="md" data-i18n="hosp-desc">Find hospitals or book appointments. Tap to visit or locate nearby.</div>
+      <div class="gc"><b>ORS — Government Hospitals</b><small>Book government hospital appointments online for free treatment.</small><a href="https://ors.gov.in" target="_blank" class="ext">Book →</a></div>
+      <div class="gc"><b>Tamil Nadu Health Dept</b><small>State health services, disability camps and welfare schemes.</small><a href="https://www.tnhealth.tn.gov.in" target="_blank" class="ext">Visit →</a></div>
+      <div class="gc"><b>Govt General Hospital, Chennai</b><small>Largest government hospital — free treatment for all.</small><a href="https://www.ghchennai.org" target="_blank" class="ext">Visit →</a></div>
+      <div class="gc"><b>Apollo Hospitals Chennai</b><small>Multi-specialty private hospital with disability-friendly facilities.</small><a href="https://www.apollohospitals.com/chennai" target="_blank" class="ext">Visit →</a></div>
+      <div class="gc"><b>MIOT International</b><small>Orthopaedic, neuro and rehabilitation specialist in Chennai.</small><a href="https://www.miotinternational.com" target="_blank" class="ext">Visit →</a></div>
+      <div class="gc"><b>Sankara Nethralaya</b><small>Premier eye care for blind and low vision patients.</small><a href="https://www.sankaranethralaya.org" target="_blank" class="ext">Visit →</a></div>
+      <div class="gc"><b>🗺 Find Nearest Hospital</b><small>Opens Google Maps — hospitals closest to your location.</small><a href="https://www.google.com/maps/search/hospital+near+me" target="_blank" class="ext">Open Map →</a></div>
+    </div>
+
+    <!-- ── Medicine ── -->
+    <div id="m-medicine" class="mod">
+      <div class="mt" data-i18n="med-title">💊 Order Medicine</div>
+      <div class="md" data-i18n="med-desc">Order medicines online with home delivery or find a store nearby.</div>
+      <div class="gc"><b>Tata 1mg</b><small data-i18n="med-1mg">Order medicines, lab tests and health products — home delivery.</small><a href="https://www.1mg.com" target="_blank" class="ext" data-i18n="lnk-order">Order →</a></div>
+      <div class="gc"><b>PharmEasy</b><small data-i18n="med-pe">Easy online pharmacy with doorstep delivery across India.</small><a href="https://pharmeasy.in" target="_blank" class="ext" data-i18n="lnk-order">Order →</a></div>
+      <div class="gc"><b>Apollo Pharmacy</b><small data-i18n="med-ap">Trusted pharmacy chain — online ordering with home delivery.</small><a href="https://www.apollopharmacy.in" target="_blank" class="ext" data-i18n="lnk-order">Order →</a></div>
+      <div class="gc"><b>Medkart</b><small data-i18n="med-mk">Affordable generic medicines at low cost for disabled persons.</small><a href="https://www.medkart.in" target="_blank" class="ext" data-i18n="lnk-order">Order →</a></div>
+      <div class="gc"><b data-i18n="med-nearby">🗺 Nearby Medical Store</b><small data-i18n="med-nearby-s">Find the closest medical shop on Google Maps.</small><a href="https://www.google.com/maps/search/medical+store+near+me" target="_blank" class="ext" data-i18n="lnk-find">Find →</a></div>
+    </div>
+
+    <!-- ── Donation ── -->
+    <div id="m-donation" class="mod">
+      <div class="mt" data-i18n="don-title">❤️ Donation</div>
+      <div class="ms" data-i18n="don-blood">🩸 Blood Donation</div>
+      <div class="gc"><b>Indian Blood Donors</b><small data-i18n="don-ibd">Connect blood donors with patients — free service.</small><a href="https://www.indianblooddonors.com" target="_blank" class="ext" data-i18n="lnk-donate">Donate →</a></div>
+      <div class="gc"><b>BloodConnect</b><small data-i18n="don-bc">NGO connecting voluntary donors with hospitals in need.</small><a href="https://www.bloodconnect.co.in" target="_blank" class="ext" data-i18n="lnk-donate">Donate →</a></div>
+      <div class="ms" data-i18n="don-eye">👁 Eye Donation</div>
+      <div class="gc"><b>Cornea India</b><small data-i18n="don-ci">Register to donate eyes — give the gift of sight to blind persons.</small><a href="https://www.corneaindia.org" target="_blank" class="ext" data-i18n="lnk-register">Register →</a></div>
+      <div class="gc"><b>Sankara Eye Bank</b><small data-i18n="don-se">India's leading eye bank — register for eye donation.</small><a href="https://www.sankaranethralaya.org" target="_blank" class="ext" data-i18n="lnk-register">Register →</a></div>
+      <div class="ms" data-i18n="don-organ">🫀 Organ Donation</div>
+      <div class="gc"><b>Organ India</b><small data-i18n="don-oi">Pledge to donate organs and save multiple lives.</small><a href="https://www.organindia.org" target="_blank" class="ext" data-i18n="lnk-pledge">Pledge →</a></div>
+      <div class="ms" data-i18n="don-charity">💰 Charity</div>
+      <div class="gc"><b>Give India</b><small data-i18n="don-gi">Donate to verified NGOs supporting disabled persons.</small><a href="https://www.giveindia.org" target="_blank" class="ext" data-i18n="lnk-donate">Donate →</a></div>
+      <div class="gc"><b>Ketto</b><small data-i18n="don-kt">Crowdfunding for medical treatments for disabled individuals.</small><a href="https://www.ketto.org" target="_blank" class="ext" data-i18n="lnk-donate">Donate →</a></div>
+    </div>
+
+    <!-- ── Jobs ── -->
+    <div id="m-job" class="mod">
+      <div class="mt" data-i18n="job-title">💼 Jobs & Planning</div>
+      <div class="md" data-i18n="job-desc">3% of all government jobs are reserved for PwD. Find jobs, training and self-employment below.</div>
+      <div class="gc"><b>NCS PwD Job Portal</b><small data-i18n="job-ncs">Official government portal — apply for PwD-reserved positions.</small><a href="https://www.ncs.gov.in" target="_blank" class="ext" data-i18n="lnk-jobs">Find Jobs →</a></div>
+      <div class="gc"><b>Enable India Jobs</b><small data-i18n="job-ei">Specialised platform matching PwD with inclusive employers.</small><a href="https://www.enableindia.org" target="_blank" class="ext" data-i18n="lnk-apply">Apply →</a></div>
+      <div class="gc"><b>Skill India Training</b><small data-i18n="job-si">Free skill training and certification courses for PwD.</small><a href="https://www.skillindia.gov.in" target="_blank" class="ext" data-i18n="lnk-enrol">Enrol →</a></div>
+      <div class="gc"><b>NHFDC Self Employment</b><small data-i18n="job-nh">Low-interest loans to help PwD start their own business.</small><a href="https://www.nhfdc.nic.in" target="_blank" class="ext" data-i18n="lnk-apply">Apply →</a></div>
+      <div class="gc"><b>Rozgar.com for PwD</b><small data-i18n="job-rz">Job portal with exclusive listings for disabled candidates.</small><a href="https://www.rozgar.com" target="_blank" class="ext" data-i18n="lnk-search">Search →</a></div>
+    </div>
+
+    <!-- ── NEW: Sign Language ── -->
+    <div id="m-sign" class="mod">
+      <div class="mt" data-i18n="sign-title">🤟 Sign Language</div>
+      <div class="md" data-i18n="sign-desc">Learn basic Indian Sign Language (ISL) gestures. Tap any card to hear the word spoken aloud.</div>
+      <div class="sign-grid">
+        <div class="sign-card" data-word="Hello"><span class="sign-emoji">👋</span><div class="sign-label">Hello</div><div class="sign-word" data-i18n="sg-hello">Raise and wave hand</div></div>
+        <div class="sign-card" data-word="Thank You"><span class="sign-emoji">🙏</span><div class="sign-label">Thank You</div><div class="sign-word" data-i18n="sg-ty">Both palms together, bow</div></div>
+        <div class="sign-card" data-word="Yes"><span class="sign-emoji">👍</span><div class="sign-label">Yes</div><div class="sign-word" data-i18n="sg-yes">Thumbs up, nod head</div></div>
+        <div class="sign-card" data-word="No"><span class="sign-emoji">🙅</span><div class="sign-label">No</div><div class="sign-word" data-i18n="sg-no">Shake head, cross arms</div></div>
+        <div class="sign-card" data-word="Help Me"><span class="sign-emoji">🆘</span><div class="sign-label">Help Me</div><div class="sign-word" data-i18n="sg-help">Fist up, extend thumb</div></div>
+        <div class="sign-card" data-word="Water"><span class="sign-emoji">💧</span><div class="sign-label">Water</div><div class="sign-word" data-i18n="sg-water">Fingers spread, wave down</div></div>
+        <div class="sign-card" data-word="Food"><span class="sign-emoji">🍽</span><div class="sign-label">Food</div><div class="sign-word" data-i18n="sg-food">Fingers to mouth</div></div>
+        <div class="sign-card" data-word="Pain"><span class="sign-emoji">😣</span><div class="sign-label">Pain</div><div class="sign-word" data-i18n="sg-pain">Point to area, frown</div></div>
+        <div class="sign-card" data-word="Medicine"><span class="sign-emoji">💊</span><div class="sign-label">Medicine</div><div class="sign-word" data-i18n="sg-med">Pill shape with fingers</div></div>
+        <div class="sign-card" data-word="Hospital"><span class="sign-emoji">🏥</span><div class="sign-label">Hospital</div><div class="sign-word" data-i18n="sg-hosp">H on shoulder, point forward</div></div>
+        <div class="sign-card" data-word="Family"><span class="sign-emoji">👨‍👩‍👧</span><div class="sign-label">Family</div><div class="sign-word" data-i18n="sg-fam">F shape, circle outward</div></div>
+        <div class="sign-card" data-word="I Love You"><span class="sign-emoji">🤟</span><div class="sign-label">I Love You</div><div class="sign-word" data-i18n="sg-ily">ILY hand sign</div></div>
+      </div>
+      <div class="ms" data-i18n="sign-more">📚 Learn More ISL</div>
+      <div class="gc"><b>ISLRTC — ISL Dictionary</b><small data-i18n="sign-islrtc">Official Indian Sign Language Research & Training Centre — free video dictionary.</small><a href="https://www.islrtc.nic.in" target="_blank" class="ext" data-i18n="lnk-learn">Learn →</a></div>
+      <div class="gc"><b>YouTube ISL Videos</b><small data-i18n="sign-yt">Free Indian Sign Language learning videos for beginners and caregivers.</small><a href="https://www.youtube.com/results?search_query=Indian+Sign+Language+basics" target="_blank" class="ext" data-i18n="lnk-watch">Watch →</a></div>
+    </div>
+
+
+    <!-- ── Health Tracker ── -->
+    <div id="m-health" class="mod">
+      <div class="mt" data-i18n="health-title">🩺 Health Log</div>
+      <div class="md" data-i18n="health-desc">Log your health readings daily to track over time and share with your doctor.</div>
+      <div class="hgrid">
+        <div class="hcard"><div class="hv" id="hbp">--/--</div><div class="hl" data-i18n="h-bp">Blood Pressure</div></div>
+        <div class="hcard"><div class="hv" id="hsg">--</div><div class="hl" data-i18n="h-sg">Sugar mg/dL</div></div>
+        <div class="hcard"><div class="hv" id="htp">--</div><div class="hl" data-i18n="h-tp">Temp °F</div></div>
+        <div class="hcard"><div class="hv" id="hps">--</div><div class="hl" data-i18n="h-ps">Pulse bpm</div></div>
+      </div>
+      <div class="ms" data-i18n="health-log">Log New Reading</div>
+      <input id="h-bp" class="fi" data-i18n-ph="h-bp-ph" placeholder="Blood Pressure (e.g. 120/80)" type="text" style="margin:5px 0;">
+      <input id="h-sg" class="fi" data-i18n-ph="h-sg-ph" placeholder="Blood Sugar (e.g. 95)" type="number" style="margin:5px 0;">
+      <input id="h-tp" class="fi" data-i18n-ph="h-tp-ph" placeholder="Temperature (e.g. 98.6)" type="number" step="0.1" style="margin:5px 0;">
+      <input id="h-ps" class="fi" data-i18n-ph="h-ps-ph" placeholder="Pulse rate (e.g. 72)" type="number" style="margin:5px 0;">
+      <button class="sbtn" id="btn-health" data-i18n="health-save">💾 &nbsp;SAVE HEALTH LOG</button>
+    </div>
+
+    <!-- ── Reminder ── -->
+    <div id="m-reminder" class="mod">
+      <div class="mt" data-i18n="rem-title">⏰ Medicine Reminder</div>
+      <div class="md" data-i18n="rem-desc">Set daily medicine reminders. You will get a notification alert AND voice reminder at the set time every day.</div>
+      <input id="rem-med" class="fi" data-i18n-ph="rem-ph" placeholder="Medicine name (e.g. Paracetamol 500mg)" type="text" style="margin:5px 0;">
+      <input id="rem-time" class="fi" type="time" style="margin:5px 0;">
+      <button class="sbtn" id="btn-rem" data-i18n="rem-save">💾 &nbsp;SAVE REMINDER</button>
+      <div id="rem-list" style="margin-top:16px;"></div>
+    </div>
+
+    <!-- ── Emergency ── -->
+    <div id="m-emergency" class="mod">
+      <div class="mt" data-i18n="emg-title">🚨 Emergency</div>
+      <div class="md" data-i18n="emg-desc">Tap any number — it opens your phone dialer immediately to call.</div>
+      <a href="tel:112" class="abtn red" style="text-decoration:none;"><span>🚨</span><span data-i18n="emg-112">CALL 112 — EMERGENCY</span></a>
+      <a href="tel:108" class="abtn" style="text-decoration:none;"><span>🚑</span><span data-i18n="emg-108">CALL 108 — AMBULANCE</span></a>
+      <a href="tel:100" class="abtn" style="text-decoration:none;"><span>👮</span><span data-i18n="emg-100">CALL 100 — POLICE</span></a>
+      <a href="tel:1098" class="abtn" style="text-decoration:none;"><span>🧒</span><span data-i18n="emg-1098">CALL 1098 — CHILDLINE</span></a>
+      <a href="tel:181" class="abtn" style="text-decoration:none;"><span>👩</span><span data-i18n="emg-181">CALL 181 — WOMEN HELPLINE</span></a>
+      <a href="tel:102" class="abtn" style="text-decoration:none;"><span>♿</span><span data-i18n="emg-102">CALL 102 — DISABILITY HELPLINE</span></a>
+      <div class="ms" style="margin-top:20px;" data-i18n="emg-fam-title">📞 Your Saved Family Contacts</div>
+      <div id="emg-fam"><p style="color:#7a8aaa;font-size:13px;" data-i18n="emg-fam-empty">No family contacts saved yet. Go to 👤 Profile to add them.</p></div>
+    </div>
+
+    <!-- ── Profile ── -->
+    <div id="m-profile" class="mod">
+      <div class="mt" data-i18n="prof-title">👤 My Profile</div>
+      <div class="md" data-i18n="prof-desc">Save your details for personalised support.</div>
+      <input id="pn" class="fi" data-i18n-ph="prof-name-ph" placeholder="Your full name" type="text">
+      <select id="pd" class="fi" style="cursor:pointer;">
+        <option value="" data-i18n="dis-select">-- Select Disability Type --</option>
+        <option data-i18n="dis-1">Blind / Low Vision</option>
+        <option data-i18n="dis-2">Deaf / Hard of Hearing</option>
+        <option data-i18n="dis-3">Physical Disability</option>
+        <option data-i18n="dis-4">Multiple Disability</option>
+        <option data-i18n="dis-5">Cerebral Palsy</option>
+        <option data-i18n="dis-6">Autism Spectrum</option>
+        <option data-i18n="dis-7">Intellectual Disability</option>
+        <option data-i18n="dis-8">Other</option>
+      </select>
+      <input id="pa" class="fi" data-i18n-ph="prof-age-ph" placeholder="Age" type="number" style="margin:5px 0;">
+      <input id="pc" class="fi" data-i18n-ph="prof-city-ph" placeholder="City / District" type="text" style="margin:5px 0;">
+      <button class="sbtn" id="btn-sprof" data-i18n="prof-save">💾 &nbsp;SAVE PROFILE</button>
+      <div class="ms" style="margin-top:22px;" data-i18n="prof-fam-title">📞 Family Emergency Contacts</div>
+      <div class="md" data-i18n="prof-fam-desc">After saving, tap the green CALL button to dial them directly. They also appear in 🚨 Emergency page.</div>
+      <input id="fn" class="fi" data-i18n-ph="fam-name-ph" placeholder="Family member name" type="text">
+      <input id="fp" class="fi" data-i18n-ph="fam-phone-ph" placeholder="Phone number (10 digits)" type="tel">
+      <input id="fr" class="fi" data-i18n-ph="fam-rel-ph" placeholder="Relation (e.g. Mother, Father, Sibling)" type="text">
+      <button class="sbtn" id="btn-sfam" data-i18n="fam-add">➕ &nbsp;ADD CONTACT</button>
+      <div id="fam-list" style="margin-top:14px;"></div>
+    </div>
+
+  </div><!-- /marea -->
+</div><!-- /pg-app -->
+
+<!-- Chatbot -->
+<button id="cfab"><div class="fr"></div>🤖<div class="fl">AI</div></button>
+<div id="cpanel">
+  <div class="ch">
+    <div class="cav">🤖</div>
+    <div style="flex:1"><div class="cbn">AccessBot — AI Assistant</div><div class="cbs">● Online</div></div>
+    <button class="cx" id="btn-cc">✕</button>
+  </div>
+  <div id="cmsgs"></div>
+  <div id="cchips">
+    <div class="chip" data-q="What is UDID card?">UDID Card</div>
+    <div class="chip" data-q="Jobs for disabled">Jobs PwD</div>
+    <div class="chip" data-q="Free government schemes for PwD">Schemes</div>
+    <div class="chip" data-q="ADIP free devices">ADIP</div>
+    <div class="chip" data-q="Sign language basics">Sign Lang</div>
+    <div class="chip" data-q="Emergency numbers India">Emergency</div>
+  </div>
+  <div class="cir">
+    <input id="cin" placeholder="Ask about schemes, jobs, transport..." type="text">
+    <button id="csend">➤</button>
+  </div>
+</div>
+
+<script>
+/* ══ STATE ══ */
+var A={name:'',lang:'en-IN',reminders:[],family:[],chatHist:[],remTimers:[]};
+var selLang='en-IN';
+
+/* ══ TRANSLATIONS ══ */
+var T={
+  'en-IN':{
+    /* NAV */
+    'nav-stt':'🎤 Speech','nav-tts':'🔊 Speak','nav-auto':'💬 Phrases',
+    'nav-govt':'🏛 Schemes','nav-ngo':'🤝 NGOs','nav-school':'🏫 Schools',
+    'nav-hosp':'🏥 Hospital','nav-med':'💊 Medicine','nav-don':'❤️ Donate',
+    'nav-job':'💼 Jobs','nav-sign':'🤟 Sign Lang','nav-health':'🩺 Health',
+    'nav-rem':'⏰ Reminder','nav-emg':'🚨 Emergency','nav-prof':'👤 Profile',
+    /* STT */
+    'stt-title':'🎤 Speech to Text',
+    'stt-desc':'Tap the button and speak — your words appear automatically below.',
+    'stt-btn':'TAP TO START SPEAKING','stt-ph':'Your spoken words appear here...',
+    'btn-clear':'🗑 CLEAR',
+    /* TTS */
+    'tts-title':'🔊 Text to Speech',
+    'tts-desc':'Type any text below and tap Speak — the app reads it aloud in your chosen language.',
+    'tts-btn':'SPEAK NOW','tts-stop':'STOP SPEAKING','tts-ph':'Type text here to hear it spoken...',
+    /* PHRASES */
+    'auto-title':'💬 Quick Phrases',
+    'auto-desc':'Tap any phrase — it speaks instantly in your chosen language. Very useful in emergencies.',
+    'ph-help':'HELP ME PLEASE','ph-water':'I NEED WATER','ph-food':'I NEED FOOD',
+    'ph-bath':'I NEED BATHROOM','ph-pain':'I AM IN PAIN','ph-med':'I NEED MEDICINE',
+    'ph-cold':'I AM FEELING COLD','ph-tired':'I AM VERY TIRED',
+    'ph-call':'PLEASE CALL MY FAMILY','ph-emg':'EMERGENCY — HELP NOW!',
+    /* GOVT */
+    'govt-title':'🏛 Government Schemes',
+    'govt-desc':'Tap any scheme to open the official website and apply.',
+    /* NGO */
+    'ngo-title':'🤝 Verified NGOs',
+    'ngo-desc':'Trusted organisations supporting persons with disabilities across India.',
+    /* SCHOOL */
+    'school-title':'🏫 Special Schools',
+    'school-desc':'Inclusive and special education resources for disabled students.',
+    /* HOSPITAL */
+    'hosp-title':'🏥 Hospitals',
+    'hosp-desc':'Find hospitals or book appointments. Tap to visit or locate nearby.',
+    /* MEDICINE */
+    'med-title':'💊 Order Medicine',
+    'med-desc':'Order medicines online with home delivery or find a store nearby.',
+    'med-1mg':'Order medicines, lab tests and health products — home delivery.',
+    'med-pe':'Easy online pharmacy with doorstep delivery across India.',
+    'med-ap':'Trusted pharmacy chain — online ordering with home delivery.',
+    'med-mk':'Affordable generic medicines at low cost for disabled persons.',
+    'med-nearby':'🗺 Nearby Medical Store','med-nearby-s':'Find the closest medical shop on Google Maps.',
+    'lnk-order':'Order →','lnk-find':'Find →','lnk-donate':'Donate →',
+    'lnk-register':'Register →','lnk-pledge':'Pledge →','lnk-apply':'Apply →',
+    'lnk-jobs':'Find Jobs →','lnk-enrol':'Enrol →','lnk-search':'Search →',
+    'lnk-learn':'Learn →','lnk-watch':'Watch →','lnk-visit':'Visit →',
+    /* DONATION */
+    'don-title':'❤️ Donation',
+    'don-blood':'🩸 Blood Donation','don-eye':'👁 Eye Donation',
+    'don-organ':'🫀 Organ Donation','don-charity':'💰 Charity',
+    'don-ibd':'Connect blood donors with patients — free service.',
+    'don-bc':'NGO connecting voluntary donors with hospitals in need.',
+    'don-ci':'Register to donate eyes — give the gift of sight to blind persons.',
+    'don-se':'India\'s leading eye bank — register for eye donation.',
+    'don-oi':'Pledge to donate organs and save multiple lives.',
+    'don-gi':'Donate to verified NGOs supporting disabled persons.',
+    'don-kt':'Crowdfunding for medical treatments for disabled individuals.',
+    /* JOBS */
+    'job-title':'💼 Jobs & Planning',
+    'job-desc':'3% of all government jobs are reserved for PwD. Find jobs, training and self-employment below.',
+    'job-ncs':'Official government portal — apply for PwD-reserved positions.',
+    'job-ei':'Specialised platform matching PwD with inclusive employers.',
+    'job-si':'Free skill training and certification courses for PwD.',
+    'job-nh':'Low-interest loans to help PwD start their own business.',
+    'job-rz':'Job portal with exclusive listings for disabled candidates.',
+    /* SIGN */
+    'sign-title':'🤟 Sign Language',
+    'sign-desc':'Learn basic Indian Sign Language (ISL) gestures. Tap any card to hear the word spoken aloud.',
+    'sign-more':'📚 Learn More ISL',
+    'sign-islrtc':'Official Indian Sign Language Research & Training Centre — free video dictionary.',
+    'sign-yt':'Free Indian Sign Language learning videos for beginners and caregivers.',
+    'sg-hello':'Raise and wave hand','sg-ty':'Both palms together, bow',
+    'sg-yes':'Thumbs up, nod head','sg-no':'Shake head, cross arms',
+    'sg-help':'Fist up, extend thumb','sg-water':'Fingers spread, wave down',
+    'sg-food':'Fingers to mouth','sg-pain':'Point to area, frown',
+    'sg-med':'Pill shape with fingers','sg-hosp':'H on shoulder, point forward',
+    'sg-fam':'F shape, circle outward','sg-ily':'ILY hand sign',
+    /* HEALTH */
+    'health-title':'🩺 Health Log',
+    'health-desc':'Log your health readings daily to track over time and share with your doctor.',
+    'health-log':'Log New Reading','health-save':'💾 SAVE HEALTH LOG',
+    'h-bp':'Blood Pressure','h-sg':'Sugar mg/dL','h-tp':'Temp °F','h-ps':'Pulse bpm',
+    'h-bp-ph':'Blood Pressure (e.g. 120/80)','h-sg-ph':'Blood Sugar (e.g. 95)',
+    'h-tp-ph':'Temperature (e.g. 98.6)','h-ps-ph':'Pulse rate (e.g. 72)',
+    /* REMINDER */
+    'rem-title':'⏰ Medicine Reminder',
+    'rem-desc':'Set daily medicine reminders. You will get a notification alert AND voice reminder at the set time every day.',
+    'rem-ph':'Medicine name (e.g. Paracetamol 500mg)','rem-save':'💾 SAVE REMINDER',
+    /* EMERGENCY */
+    'emg-title':'🚨 Emergency',
+    'emg-desc':'Tap any number — it opens your phone dialer immediately to call.',
+    'emg-112':'CALL 112 — EMERGENCY','emg-108':'CALL 108 — AMBULANCE',
+    'emg-100':'CALL 100 — POLICE','emg-1098':'CALL 1098 — CHILDLINE',
+    'emg-181':'CALL 181 — WOMEN HELPLINE','emg-102':'CALL 102 — DISABILITY HELPLINE',
+    'emg-fam-title':'📞 Your Saved Family Contacts',
+    'emg-fam-empty':'No family contacts saved yet. Go to 👤 Profile to add them.',
+    /* PROFILE */
+    'prof-title':'👤 My Profile','prof-desc':'Save your details for personalised support.',
+    'prof-name-ph':'Your full name','prof-age-ph':'Age','prof-city-ph':'City / District',
+    'prof-save':'💾 SAVE PROFILE',
+    'prof-fam-title':'📞 Family Emergency Contacts',
+    'prof-fam-desc':'After saving, tap the green CALL button to dial them directly. They also appear in 🚨 Emergency page.',
+    'fam-name-ph':'Family member name','fam-phone-ph':'Phone number (10 digits)',
+    'fam-rel-ph':'Relation (e.g. Mother, Father, Sibling)','fam-add':'➕ ADD CONTACT',
+    'dis-select':'-- Select Disability Type --','dis-1':'Blind / Low Vision',
+    'dis-2':'Deaf / Hard of Hearing','dis-3':'Physical Disability',
+    'dis-4':'Multiple Disability','dis-5':'Cerebral Palsy',
+    'dis-6':'Autism Spectrum','dis-7':'Intellectual Disability','dis-8':'Other'
+  },
+  'ta-IN':{
+    /* NAV */
+    'nav-stt':'🎤 பேச்சு','nav-tts':'🔊 படி','nav-auto':'💬 வாக்கியங்கள்',
+    'nav-govt':'🏛 திட்டங்கள்','nav-ngo':'🤝 தன்னார்வ','nav-school':'🏫 பள்ளிகள்',
+    'nav-hosp':'🏥 மருத்துவமனை','nav-med':'💊 மருந்து','nav-don':'❤️ நன்கொடை',
+    'nav-job':'💼 வேலை','nav-sign':'🤟 சைகை','nav-health':'🩺 உடல்நலம்',
+    'nav-rem':'⏰ நினைவூட்டல்','nav-emg':'🚨 அவசரம்','nav-prof':'👤 சுயவிவரம்',
+    /* STT */
+    'stt-title':'🎤 பேச்சை உரையாக மாற்று',
+    'stt-desc':'பொத்தானை தட்டி பேசுங்கள் — உங்கள் வார்த்தைகள் தானாக கீழே தோன்றும்.',
+    'stt-btn':'பேச தட்டவும்','stt-ph':'உங்கள் பேச்சு இங்கே தோன்றும்...',
+    'btn-clear':'🗑 அழி',
+    /* TTS */
+    'tts-title':'🔊 உரையை பேச்சாக மாற்று',
+    'tts-desc':'கீழே உரை தட்டச்சு செய்து பேசு என்று தட்டவும் — செயலி உங்கள் மொழியில் படிக்கும்.',
+    'tts-btn':'இப்போது படி','tts-stop':'நிறுத்து','tts-ph':'இங்கே உரை தட்டச்சு செய்யவும்...',
+    /* PHRASES */
+    'auto-title':'💬 விரைவு வாக்கியங்கள்',
+    'auto-desc':'எந்த வாக்கியத்தையும் தட்டவும் — உங்கள் மொழியில் உடனே பேசும். அவசர நேரத்தில் மிகவும் உபயோகமானது.',
+    'ph-help':'உதவி செய்யுங்கள்','ph-water':'எனக்கு தண்ணீர் வேண்டும்',
+    'ph-food':'எனக்கு உணவு வேண்டும்','ph-bath':'கழிப்பறை வேண்டும்',
+    'ph-pain':'எனக்கு வலிக்கிறது','ph-med':'மருந்து வேண்டும்',
+    'ph-cold':'எனக்கு குளிராக இருக்கிறது','ph-tired':'மிகவும் சோர்வாக இருக்கிறேன்',
+    'ph-call':'என் குடும்பத்தினரை அழையுங்கள்','ph-emg':'அவசரம் — இப்போதே உதவுங்கள்!',
+    /* GOVT */
+    'govt-title':'🏛 அரசு திட்டங்கள்',
+    'govt-desc':'எந்த திட்டத்தையும் தட்டி அதிகாரப்பூர்வ இணையதளத்தை திறந்து விண்ணப்பிக்கவும்.',
+    /* NGO */
+    'ngo-title':'🤝 சரிபார்க்கப்பட்ட தன்னார்வ நிறுவனங்கள்',
+    'ngo-desc':'இந்தியா முழுவதும் மாற்றுத்திறனாளிகளுக்கு ஆதரவளிக்கும் நம்பகமான நிறுவனங்கள்.',
+    /* SCHOOL */
+    'school-title':'🏫 சிறப்புப் பள்ளிகள்',
+    'school-desc':'மாற்றுத்திறனாளி மாணவர்களுக்கான கல்வி வளங்கள்.',
+    /* HOSPITAL */
+    'hosp-title':'🏥 மருத்துவமனைகள்',
+    'hosp-desc':'மருத்துவமனைகளை கண்டறியவும் அல்லது சந்திப்பு பதிவு செய்யவும்.',
+    /* MEDICINE */
+    'med-title':'💊 மருந்து ஆர்டர்',
+    'med-desc':'வீட்டு விநியோகத்துடன் மருந்துகளை ஆன்லைனில் ஆர்டர் செய்யுங்கள்.',
+    'med-1mg':'மருந்துகள், ஆய்வக சோதனைகள் மற்றும் வீட்டு விநியோகம்.',
+    'med-pe':'இந்தியா முழுவதும் வீட்டு விநியோகத்துடன் எளிதான ஆன்லைன் மருந்தகம்.',
+    'med-ap':'நம்பகமான மருந்தகம் — ஆன்லைன் ஆர்டர் மற்றும் வீட்டு விநியோகம்.',
+    'med-mk':'மாற்றுத்திறனாளிகளுக்கு குறைந்த விலையில் மருந்துகள்.',
+    'med-nearby':'🗺 அருகிலுள்ள மருந்தகம்','med-nearby-s':'Google Maps-ல் அருகிலுள்ள மருந்தகத்தை கண்டறியவும்.',
+    'lnk-order':'ஆர்டர் →','lnk-find':'கண்டறி →','lnk-donate':'நன்கொடை →',
+    'lnk-register':'பதிவு →','lnk-pledge':'உறுதி →','lnk-apply':'விண்ணப்பி →',
+    'lnk-jobs':'வேலை தேடு →','lnk-enrol':'சேர்க்கை →','lnk-search':'தேடு →',
+    'lnk-learn':'கற்றுக்கொள் →','lnk-watch':'பார் →','lnk-visit':'செல்லுங்கள் →',
+    /* DONATION */
+    'don-title':'❤️ நன்கொடை',
+    'don-blood':'🩸 இரத்த தானம்','don-eye':'👁 கண் தானம்',
+    'don-organ':'🫀 உறுப்பு தானம்','don-charity':'💰 தொண்டு',
+    'don-ibd':'இரத்த தானியர்களை நோயாளிகளுடன் இணைக்கவும் — இலவச சேவை.',
+    'don-bc':'தன்னார்வ தானியர்களை மருத்துவமனைகளுடன் இணைக்கும் தன்னார்வ நிறுவனம்.',
+    'don-ci':'கண்கள் தானம் செய்ய பதிவு செய்யுங்கள் — பார்வையற்றவர்களுக்கு பார்வை கொடுங்கள்.',
+    'don-se':'இந்தியாவின் முன்னணி கண் வங்கி — கண் தானத்திற்கு பதிவு செய்யுங்கள்.',
+    'don-oi':'உறுப்புகளை தானம் செய்ய உறுதி எடுங்கள் — பல உயிர்களை காப்பாற்றுங்கள்.',
+    'don-gi':'மாற்றுத்திறனாளிகளுக்கு ஆதரவளிக்கும் தன்னார்வ நிறுவனங்களுக்கு நன்கொடை.',
+    'don-kt':'மாற்றுத்திறனாளிகளின் சிகிச்சைக்கு நிதி திரட்டல்.',
+    /* JOBS */
+    'job-title':'💼 வேலை & திட்டமிடல்',
+    'job-desc':'அரசு வேலைகளில் 3% மாற்றுத்திறனாளிகளுக்கு ஒதுக்கப்படுகிறது.',
+    'job-ncs':'அதிகாரப்பூர்வ அரசு வேலை தளம் — மாற்றுத்திறனாளி இடங்களுக்கு விண்ணப்பிக்கவும்.',
+    'job-ei':'மாற்றுத்திறனாளிகளை நிறுவனங்களுடன் இணைக்கும் சிறப்பு தளம்.',
+    'job-si':'மாற்றுத்திறனாளிகளுக்கு இலவச திறன் பயிற்சி மற்றும் சான்றிதழ்.',
+    'job-nh':'மாற்றுத்திறனாளிகள் சொந்த தொழில் தொடங்க குறைந்த வட்டி கடன்.',
+    'job-rz':'மாற்றுத்திறனாளி வேட்பாளர்களுக்கான வேலை தளம்.',
+    /* SIGN */
+    'sign-title':'🤟 சைகை மொழி',
+    'sign-desc':'அடிப்படை இந்திய சைகை மொழி கற்றுக்கொள்ளுங்கள். எந்த அட்டையையும் தட்டினால் வார்த்தை பேசும்.',
+    'sign-more':'📚 மேலும் கற்க',
+    'sign-islrtc':'அதிகாரப்பூர்வ இந்திய சைகை மொழி ஆராய்ச்சி மற்றும் பயிற்சி மையம் — இலவச வீடியோ அகராதி.',
+    'sign-yt':'தொடக்கநிலையினருக்கான இலவச இந்திய சைகை மொழி கற்றல் வீடியோக்கள்.',
+    'sg-hello':'கையை உயர்த்தி அசைக்கவும்','sg-ty':'இரண்டு உள்ளங்கைகளை சேர்க்கவும்',
+    'sg-yes':'கட்டை விரல் காட்டி தலை அசைக்கவும்','sg-no':'தலை ஆட்டி கைகளை குறுக்கவும்',
+    'sg-help':'மூடிய கை, கட்டை விரல் நீட்டவும்','sg-water':'விரல்கள் பரப்பி கீழே அசைக்கவும்',
+    'sg-food':'விரல்களை வாயருகே கொண்டுசெல்லவும்','sg-pain':'வலிக்கும் இடம் சுட்டி முகம் சுருக்கவும்',
+    'sg-med':'விரல்களால் மாத்திரை வடிவம்','sg-hosp':'தோளில் H, முன்பக்கம் சுட்டவும்',
+    'sg-fam':'F வடிவம், வெளியே சுற்றவும்','sg-ily':'ILY கை சைகை',
+    /* HEALTH */
+    'health-title':'🩺 உடல்நல பதிவு',
+    'health-desc':'தினசரி உடல்நல அளவீடுகளை பதிவு செய்யுங்கள் — மருத்துவரிடம் காட்டலாம்.',
+    'health-log':'புதிய அளவீடு பதிவு','health-save':'💾 உடல்நல பதிவு சேமி',
+    'h-bp':'இரத்த அழுத்தம்','h-sg':'சர்க்கரை mg/dL','h-tp':'வெப்பநிலை °F','h-ps':'நாடி bpm',
+    'h-bp-ph':'இரத்த அழுத்தம் (எ.கா. 120/80)','h-sg-ph':'இரத்த சர்க்கரை (எ.கா. 95)',
+    'h-tp-ph':'வெப்பநிலை (எ.கா. 98.6)','h-ps-ph':'நாடி (எ.கா. 72)',
+    /* REMINDER */
+    'rem-title':'⏰ மருந்து நினைவூட்டல்',
+    'rem-desc':'தினசரி மருந்து நினைவூட்டல் அமைக்கவும். நேரத்தில் அறிவிப்பு மற்றும் குரல் நினைவூட்டல் வரும்.',
+    'rem-ph':'மருந்தின் பெயர் (எ.கா. பாராசிட்டமால் 500mg)','rem-save':'💾 நினைவூட்டல் சேமி',
+    /* EMERGENCY */
+    'emg-title':'🚨 அவசரம்',
+    'emg-desc':'எந்த எண்ணையும் தட்டவும் — உங்கள் தொலைபேசியில் நேரடியாக அழைப்பு திறக்கும்.',
+    'emg-112':'112 — அவசர உதவி','emg-108':'108 — ஆம்புலன்ஸ்',
+    'emg-100':'100 — காவல்துறை','emg-1098':'1098 — குழந்தைகள் உதவி',
+    'emg-181':'181 — பெண்கள் உதவி','emg-102':'102 — மாற்றுத்திறனாளி உதவி',
+    'emg-fam-title':'📞 உங்கள் குடும்ப தொடர்பு',
+    'emg-fam-empty':'குடும்ப தொடர்புகள் இல்லை. 👤 சுயவிவரம் பக்கத்தில் சேர்க்கவும்.',
+    /* PROFILE */
+    'prof-title':'👤 என் சுயவிவரம்','prof-desc':'தனிப்பயனாக்கப்பட்ட ஆதரவுக்கு உங்கள் விவரங்களை சேமிக்கவும்.',
+    'prof-name-ph':'உங்கள் முழு பெயர்','prof-age-ph':'வயது','prof-city-ph':'நகரம் / மாவட்டம்',
+    'prof-save':'💾 சுயவிவரம் சேமி',
+    'prof-fam-title':'📞 குடும்ப அவசர தொடர்புகள்',
+    'prof-fam-desc':'சேமித்த பிறகு, நேரடியாக அழைக்க பச்சை CALL பொத்தானை தட்டவும். 🚨 அவசர பக்கத்திலும் தோன்றும்.',
+    'fam-name-ph':'குடும்ப உறுப்பினர் பெயர்','fam-phone-ph':'தொலைபேசி எண் (10 இலக்கம்)',
+    'fam-rel-ph':'உறவுமுறை (எ.கா. அம்மா, அப்பா)','fam-add':'➕ தொடர்பு சேர்',
+    'dis-select':'-- மாற்றுத்திறன் வகை தேர்ந்தெடு --','dis-1':'பார்வை குறைபாடு',
+    'dis-2':'காது கேளாமை','dis-3':'உடல் ஊனம்','dis-4':'பல ஊனங்கள்',
+    'dis-5':'மூளை வாதம்','dis-6':'ஆட்டிசம்','dis-7':'அறிவு குறைபாடு','dis-8':'மற்றவை'
+  },
+  'hi-IN':{
+    /* NAV */
+    'nav-stt':'🎤 भाषण','nav-tts':'🔊 बोलें','nav-auto':'💬 वाक्यांश',
+    'nav-govt':'🏛 योजनाएं','nav-ngo':'🤝 NGOs','nav-school':'🏫 स्कूल',
+    'nav-hosp':'🏥 अस्पताल','nav-med':'💊 दवाई','nav-don':'❤️ दान',
+    'nav-job':'💼 नौकरी','nav-sign':'🤟 सांकेतिक','nav-health':'🩺 स्वास्थ्य',
+    'nav-rem':'⏰ अनुस्मारक','nav-emg':'🚨 आपातकाल','nav-prof':'👤 प्रोफ़ाइल',
+    /* STT */
+    'stt-title':'🎤 बोली को लिखाई में बदलें',
+    'stt-desc':'बटन दबाएं और बोलें — आपके शब्द नीचे स्वचालित रूप से दिखाई देंगे।',
+    'stt-btn':'बोलना शुरू करें','stt-ph':'आपके बोले शब्द यहाँ दिखेंगे...',
+    'btn-clear':'🗑 साफ करें',
+    /* TTS */
+    'tts-title':'🔊 लिखाई को बोली में बदलें',
+    'tts-desc':'नीचे कोई भी लिखें और बोलें दबाएं — ऐप आपकी चुनी भाषा में पढ़ेगा।',
+    'tts-btn':'अभी बोलें','tts-stop':'रोकें','tts-ph':'यहाँ लिखें...',
+    /* PHRASES */
+    'auto-title':'💬 त्वरित वाक्यांश',
+    'auto-desc':'किसी भी वाक्यांश को दबाएं — यह आपकी भाषा में तुरंत बोलेगा।',
+    'ph-help':'कृपया मेरी मदद करें','ph-water':'मुझे पानी चाहिए',
+    'ph-food':'मुझे खाना चाहिए','ph-bath':'मुझे बाथरूम जाना है',
+    'ph-pain':'मुझे दर्द हो रहा है','ph-med':'मुझे दवाई चाहिए',
+    'ph-cold':'मुझे बहुत ठंड लग रही है','ph-tired':'मैं बहुत थका हूं',
+    'ph-call':'मेरे परिवार को अभी बुलाएं','ph-emg':'आपातकाल — अभी मदद करें!',
+    /* GOVT */
+    'govt-title':'🏛 सरकारी योजनाएं',
+    'govt-desc':'किसी भी योजना को दबाएं — आधिकारिक वेबसाइट खुलेगी।',
+    /* NGO */
+    'ngo-title':'🤝 सत्यापित NGOs',
+    'ngo-desc':'भारत में दिव्यांग व्यक्तियों का समर्थन करने वाले विश्वसनीय संगठन।',
+    /* SCHOOL */
+    'school-title':'🏫 विशेष विद्यालय',
+    'school-desc':'दिव्यांग विद्यार्थियों के लिए समावेशी शिक्षा संसाधन।',
+    /* HOSPITAL */
+    'hosp-title':'🏥 अस्पताल',
+    'hosp-desc':'अस्पताल खोजें या अपॉइंटमेंट बुक करें।',
+    /* MEDICINE */
+    'med-title':'💊 दवाई ऑर्डर करें',
+    'med-desc':'घर डिलीवरी के साथ ऑनलाइन दवाई ऑर्डर करें।',
+    'med-1mg':'दवाइयां, लैब टेस्ट और स्वास्थ्य उत्पाद — घर डिलीवरी।',
+    'med-pe':'भारत में घर डिलीवरी के साथ आसान ऑनलाइन फार्मेसी।',
+    'med-ap':'विश्वसनीय फार्मेसी — ऑनलाइन ऑर्डर और घर डिलीवरी।',
+    'med-mk':'दिव्यांग व्यक्तियों के लिए सस्ती जेनेरिक दवाइयां।',
+    'med-nearby':'🗺 नज़दीकी मेडिकल स्टोर','med-nearby-s':'Google Maps पर नज़दीकी मेडिकल शॉप खोजें।',
+    'lnk-order':'ऑर्डर →','lnk-find':'खोजें →','lnk-donate':'दान →',
+    'lnk-register':'पंजीकरण →','lnk-pledge':'प्रतिज्ञा →','lnk-apply':'आवेदन →',
+    'lnk-jobs':'नौकरी खोजें →','lnk-enrol':'नामांकन →','lnk-search':'खोजें →',
+    'lnk-learn':'सीखें →','lnk-watch':'देखें →','lnk-visit':'जाएं →',
+    /* DONATION */
+    'don-title':'❤️ दान',
+    'don-blood':'🩸 रक्त दान','don-eye':'👁 नेत्र दान',
+    'don-organ':'🫀 अंग दान','don-charity':'💰 दान',
+    'don-ibd':'रक्तदाताओं को मरीजों से जोड़ें — मुफ्त सेवा।',
+    'don-bc':'स्वयंसेवी दाताओं को अस्पतालों से जोड़ने वाला NGO।',
+    'don-ci':'आंखें दान करने के लिए पंजीकरण करें — अंधे लोगों को दृष्टि दें।',
+    'don-se':'भारत का अग्रणी नेत्र बैंक — नेत्र दान के लिए पंजीकरण।',
+    'don-oi':'अंग दान करने की प्रतिज्ञा करें — कई जीवन बचाएं।',
+    'don-gi':'दिव्यांग व्यक्तियों के NGOs को दान दें।',
+    'don-kt':'दिव्यांग व्यक्तियों के इलाज के लिए क्राउडफंडिंग।',
+    /* JOBS */
+    'job-title':'💼 नौकरी और योजना',
+    'job-desc':'सभी सरकारी नौकरियों में 3% दिव्यांगों के लिए आरक्षित हैं।',
+    'job-ncs':'आधिकारिक सरकारी नौकरी पोर्टल — PwD-आरक्षित पदों के लिए।',
+    'job-ei':'दिव्यांगों को समावेशी नियोक्ताओं से जोड़ने वाला विशेष प्लेटफॉर्म।',
+    'job-si':'दिव्यांग नौकरी चाहने वालों के लिए मुफ्त कौशल प्रशिक्षण।',
+    'job-nh':'दिव्यांगों को अपना व्यवसाय शुरू करने के लिए कम ब्याज ऋण।',
+    'job-rz':'दिव्यांग उम्मीदवारों के लिए विशेष जॉब पोर्टल।',
+    /* SIGN */
+    'sign-title':'🤟 सांकेतिक भाषा',
+    'sign-desc':'बुनियादी भारतीय सांकेतिक भाषा सीखें। किसी भी कार्ड को दबाएं — शब्द बोला जाएगा।',
+    'sign-more':'📚 और जानें',
+    'sign-islrtc':'आधिकारिक भारतीय सांकेतिक भाषा अनुसंधान एवं प्रशिक्षण केंद्र — मुफ्त वीडियो शब्दकोश।',
+    'sign-yt':'शुरुआती लोगों के लिए मुफ्त ISL सीखने के वीडियो।',
+    'sg-hello':'हाथ उठाएं और हिलाएं','sg-ty':'दोनों हथेलियां मिलाएं, झुकें',
+    'sg-yes':'अंगूठा दिखाएं, सिर हिलाएं','sg-no':'सिर हिलाएं, बाहें क्रॉस करें',
+    'sg-help':'मुट्ठी ऊपर, अंगूठा फैलाएं','sg-water':'उंगलियां फैलाकर नीचे हिलाएं',
+    'sg-food':'उंगलियां मुंह की ओर लाएं','sg-pain':'दर्द की जगह दिखाएं',
+    'sg-med':'उंगलियों से गोली का आकार','sg-hosp':'कंधे पर H, आगे इशारा',
+    'sg-fam':'F आकार, बाहर गोल घुमाएं','sg-ily':'ILY हाथ का इशारा',
+    /* HEALTH */
+    'health-title':'🩺 स्वास्थ्य लॉग',
+    'health-desc':'रोज़ अपनी स्वास्थ्य रीडिंग दर्ज करें — डॉक्टर को दिखाएं।',
+    'health-log':'नई रीडिंग दर्ज करें','health-save':'💾 स्वास्थ्य लॉग सहेजें',
+    'h-bp':'रक्तचाप','h-sg':'शर्करा mg/dL','h-tp':'तापमान °F','h-ps':'नाड़ी bpm',
+    'h-bp-ph':'रक्तचाप (जैसे 120/80)','h-sg-ph':'रक्त शर्करा (जैसे 95)',
+    'h-tp-ph':'तापमान (जैसे 98.6)','h-ps-ph':'नाड़ी दर (जैसे 72)',
+    /* REMINDER */
+    'rem-title':'⏰ दवाई अनुस्मारक',
+    'rem-desc':'दैनिक दवाई अनुस्मारक सेट करें। निर्धारित समय पर सूचना और आवाज़ अनुस्मारक मिलेगा।',
+    'rem-ph':'दवाई का नाम (जैसे पैरासिटामॉल 500mg)','rem-save':'💾 अनुस्मारक सहेजें',
+    /* EMERGENCY */
+    'emg-title':'🚨 आपातकाल',
+    'emg-desc':'किसी भी नंबर को दबाएं — फोन डायलर तुरंत खुलेगा।',
+    'emg-112':'112 — आपातकालीन सेवा','emg-108':'108 — एम्बुलेंस',
+    'emg-100':'100 — पुलिस','emg-1098':'1098 — चाइल्डलाइन',
+    'emg-181':'181 — महिला हेल्पलाइन','emg-102':'102 — दिव्यांग हेल्पलाइन',
+    'emg-fam-title':'📞 आपके सहेजे परिवार संपर्क',
+    'emg-fam-empty':'कोई परिवार संपर्क नहीं। 👤 प्रोफ़ाइल में जाकर जोड़ें।',
+    /* PROFILE */
+    'prof-title':'👤 मेरी प्रोफ़ाइल','prof-desc':'व्यक्तिगत सहायता के लिए अपनी जानकारी सहेजें।',
+    'prof-name-ph':'आपका पूरा नाम','prof-age-ph':'उम्र','prof-city-ph':'शहर / जिला',
+    'prof-save':'💾 प्रोफ़ाइल सहेजें',
+    'prof-fam-title':'📞 परिवार आपातकालीन संपर्क',
+    'prof-fam-desc':'सहेजने के बाद, सीधे कॉल करने के लिए हरा CALL बटन दबाएं। 🚨 आपातकाल पेज पर भी दिखेगा।',
+    'fam-name-ph':'परिवार के सदस्य का नाम','fam-phone-ph':'फोन नंबर (10 अंक)',
+    'fam-rel-ph':'रिश्ता (जैसे माँ, पिताजी, भाई)','fam-add':'➕ संपर्क जोड़ें',
+    'dis-select':'-- विकलांगता प्रकार चुनें --','dis-1':'नेत्रहीन / कम दृष्टि',
+    'dis-2':'बधिर / कम सुनाई','dis-3':'शारीरिक विकलांगता',
+    'dis-4':'बहु विकलांगता','dis-5':'सेरेब्रल पाल्सी',
+    'dis-6':'ऑटिज्म स्पेक्ट्रम','dis-7':'बौद्धिक विकलांगता','dis-8':'अन्य'
+  }
+};
+
+/* ══ APPLY LANGUAGE to all UI elements ══ */
+function applyLang(lang){
+  var dict = T[lang] || T['en-IN'];
+  /* Text content elements */
+  var els = document.querySelectorAll('[data-i18n]');
+  for(var i=0;i<els.length;i++){
+    var k = els[i].getAttribute('data-i18n');
+    if(dict[k] !== undefined) els[i].textContent = dict[k];
+  }
+  /* Placeholder elements */
+  var pls = document.querySelectorAll('[data-i18n-ph]');
+  for(var j=0;j<pls.length;j++){
+    var pk = pls[j].getAttribute('data-i18n-ph');
+    if(dict[pk] !== undefined) pls[j].placeholder = dict[pk];
+  }
+}
+
+/* ══ EMOJI BACKGROUND ══ */
+(function(){
+  var bg=document.getElementById('ebg');
+  var IC=['♿','🦽','🦼','🦯','🦻','👁️','🧏','🧑‍🦯','👨‍🦽','👩‍🦽','👨‍🦼','👩‍🦼','🤝','💙','🏥','💊','🩺','❤️','🧠','🦾','🦿','🗣️','👐','🌟','🫀','💪','🌈','🤲','🤟','😊'];
+  var it=[];
+  for(var i=0;i<28;i++){
+    var e=document.createElement('span'); e.className='ei';
+    e.textContent=IC[i%IC.length];
+    var sz=16+Math.random()*22,lf=Math.random()*94,dr=11+Math.random()*20,dl=-(Math.random()*dr);
+    e.style.cssText='font-size:'+sz+'px;left:'+lf+'%;animation-duration:'+dr+'s;animation-delay:'+dl+'s;';
+    bg.appendChild(e); it.push(e);
+  }
+  setInterval(function(){ var i=Math.floor(Math.random()*it.length); it[i].textContent=IC[Math.floor(Math.random()*IC.length)]; },1800);
+})();
+
+/* ══ TOAST ══ */
+function toast(ic,msg,dur){
+  document.getElementById('tic').textContent=ic;
+  document.getElementById('tmg').textContent=msg;
+  var t=document.getElementById('toast'); t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); },dur||3500);
+}
+
+/* ══ PAGE NAVIGATION ══ */
+function showPg(id){
+  var all=document.querySelectorAll('.pg,.pgc');
+  for(var i=0;i<all.length;i++) all[i].classList.remove('on');
+  var el=document.getElementById(id); if(el){ el.classList.add('on'); window.scrollTo(0,0); }
+}
+
+/* ══ MODULE NAVIGATION ══ */
+function showMod(id){
+  var ms=document.querySelectorAll('.mod');
+  for(var i=0;i<ms.length;i++) ms[i].classList.remove('on');
+  var m=document.getElementById(id); if(m){ m.classList.add('on'); window.scrollTo(0,0); }
+  var bs=document.querySelectorAll('#anav button');
+  for(var j=0;j<bs.length;j++){ bs[j].classList.remove('on'); if(bs[j].getAttribute('data-m')===id) bs[j].classList.add('on'); }
+  if(id==='m-emergency') renderEmgFam();
+}
+(function(){ var nb=document.querySelectorAll('#anav button'); for(var i=0;i<nb.length;i++) nb[i].addEventListener('click',function(){ showMod(this.getAttribute('data-m')); }); })();
+
+/* ══ LOGIN — name only, no password ══ */
+document.getElementById('btn-login').addEventListener('click',function(){
+  var n=document.getElementById('inp-name').value.trim();
+  if(!n){ alert('Please enter your name to continue.'); return; }
+  A.name=n; showPg('pg-lang');
+});
+document.getElementById('inp-name').addEventListener('keydown',function(e){ if(e.key==='Enter') document.getElementById('btn-login').click(); });
+
+/* ══ LANGUAGE SELECT ══ */
+(function(){
+  var oo=document.querySelectorAll('.lang-opt');
+  for(var i=0;i<oo.length;i++) oo[i].addEventListener('click',function(){
+    for(var j=0;j<oo.length;j++) oo[j].classList.remove('chosen');
+    this.classList.add('chosen'); selLang=this.getAttribute('data-lang');
+  });
+})();
+
+/* ══ CONTINUE → welcome + app ══ */
+document.getElementById('btn-cont').addEventListener('click',function(){
+  A.lang=selLang;
+  var W={
+    'en-IN':{un:A.name.toUpperCase(),mg:'Welcome to Access Unity!',sb:'Unified Accessibility Platform for Persons with Disabilities',
+      vc:'Hello '+A.name+'! Welcome to Access Unity. This is a unified accessibility platform built especially for persons with disabilities. Here you can use speech to text, text to speech, quick phrases, government schemes, hospitals, NGOs, transport concessions, sign language, jobs, medicines, mood tracking and emergency contacts. We are always here to help you.'},
+    'ta-IN':{un:A.name.toUpperCase(),mg:'அணுகல் ஒற்றுமைக்கு வரவேற்கிறோம்!',sb:'மாற்றுத்திறனாளிகளுக்கான ஒருங்கிணைந்த தளம்',
+      vc:'வணக்கம் '+A.name+'! அணுகல் ஒற்றுமைக்கு வரவேற்கிறோம். இது மாற்றுத்திறனாளிகளுக்காக உருவாக்கப்பட்ட ஒரு தளம். குரல் உதவி, அரசு திட்டங்கள், மருத்துவமனைகள், வேலைவாய்ப்புகள் மற்றும் அவசர எண்கள் இங்கே கிடைக்கும். நாங்கள் எப்போதும் உங்களுக்கு உதவ தயாராக இருக்கிறோம்.'},
+    'hi-IN':{un:A.name.toUpperCase(),mg:'एक्सेस यूनिटी में स्वागत है!',sb:'दिव्यांग व्यक्तियों के लिए एकीकृत सहायता मंच',
+      vc:'नमस्ते '+A.name+'! एक्सेस यूनिटी में आपका हार्दिक स्वागत है। यह दिव्यांग व्यक्तियों के लिए विशेष मंच है। यहाँ आवाज़ सहायता, सरकारी योजनाएं, परिवहन, संकेत भाषा, नौकरियां और आपातकालीन संपर्क मिलेंगे।'}
+  };
+  var w=W[A.lang]||W['en-IN'];
+  document.getElementById('wun').textContent=w.un;
+  document.getElementById('wmg').textContent=w.mg;
+  document.getElementById('wsb').textContent=w.sb;
+  showPg('pg-wlc');
+  var f=document.getElementById('wfill');
+  f.style.transition='none'; f.style.width='0%';
+  setTimeout(function(){ f.style.transition='width 3.2s ease'; f.style.width='100%'; },50);
+  setTimeout(function(){ speak(w.vc); },400);
+  setTimeout(function(){
+    showPg('pg-app');
+    applyLang(A.lang);
+    document.getElementById('cfab').style.display='flex';
+    document.getElementById('tbu').textContent=A.name+' • '+{'en-IN':'English','ta-IN':'தமிழ்','hi-IN':'हिंदी'}[A.lang];
+    showMod('m-stt');
+  },3500);
+});
+
+/* ══ SPEECH ENGINE ══ */
+function speak(txt){
+  if(!txt||!txt.trim()) return;
+  speechSynthesis.cancel();
+  var u=new SpeechSynthesisUtterance(txt);
+  u.lang=A.lang; u.rate=0.90; u.pitch=1.0;
+  var v=speechSynthesis.getVoices();
+  if(v.length===0){ speechSynthesis.onvoiceschanged=function(){ speechSynthesis.speak(u); }; }
+  else{ speechSynthesis.speak(u); }
+}
+
+/* TTS module */
+document.getElementById('btn-tts').addEventListener('click',function(){ var t=document.getElementById('tts-in').value.trim(); if(!t){ alert('Please type something first.'); return; } speak(t); });
+document.getElementById('btn-stop').addEventListener('click',function(){ speechSynthesis.cancel(); });
+document.getElementById('btn-rp').addEventListener('click',function(){ var a=document.querySelector('.mod.on'); if(!a) return; speak(a.innerText.replace(/→/g,'').replace(/\n+/g,' ').substring(0,350)); });
+
+/* STT module */
+document.getElementById('btn-stt').addEventListener('click',function(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){ alert('Speech recognition requires Chrome on Android.'); return; }
+  var r=new SR(); r.lang=A.lang;
+  var st=document.getElementById('stst');
+  st.style.color='#f472b6'; st.textContent='🔴 Listening... speak now';
+  r.onresult=function(e){ document.getElementById('stt-out').value=e.results[0][0].transcript; st.style.color='#34d399'; st.textContent='✅ Done!'; setTimeout(function(){ st.textContent=''; },2500); };
+  r.onerror=function(e){ st.style.color='#f87171'; st.textContent='❌ Error: '+e.error; setTimeout(function(){ st.textContent=''; },3000); };
+  r.onend=function(){ if(st.textContent.indexOf('Listening')>-1) st.textContent=''; };
+  r.start();
+});
+
+/* Auto phrases */
+var PH={
+  help:     {'en-IN':'Help me please! I need assistance!','ta-IN':'உதவி செய்யுங்கள்! எனக்கு உதவி தேவை!','hi-IN':'मदद कीजिए! मुझे सहायता चाहिए!'},
+  water:    {'en-IN':'I need water please.','ta-IN':'எனக்கு தண்ணீர் வேண்டும்.','hi-IN':'मुझे पानी चाहिए।'},
+  food:     {'en-IN':'I need food please.','ta-IN':'எனக்கு உணவு வேண்டும்.','hi-IN':'मुझे खाना चाहिए।'},
+  bathroom: {'en-IN':'I need to use the bathroom.','ta-IN':'எனக்கு கழிப்பறை வேண்டும்.','hi-IN':'मुझे बाथरूम जाना है।'},
+  pain:     {'en-IN':'I am in pain, please help me.','ta-IN':'எனக்கு வலிக்கிறது, உதவுங்கள்.','hi-IN':'मुझे दर्द हो रहा है।'},
+  medicine: {'en-IN':'I need my medicine now.','ta-IN':'எனக்கு இப்போது மருந்து வேண்டும்.','hi-IN':'मुझे अभी दवाई चाहिए।'},
+  cold:     {'en-IN':'I am feeling very cold.','ta-IN':'எனக்கு மிகவும் குளிராக இருக்கிறது.','hi-IN':'मुझे बहुत ठंड लग रही है।'},
+  tired:    {'en-IN':'I am feeling very tired, I need rest.','ta-IN':'எனக்கு மிகவும் சோர்வாக இருக்கிறது.','hi-IN':'मैं बहुत थका हूं, मुझे आराम चाहिए।'},
+  call:     {'en-IN':'Please call my family immediately.','ta-IN':'என் குடும்பத்தினரை உடனே அழையுங்கள்.','hi-IN':'कृपया मेरे परिवार को तुरंत बुलाएं।'},
+  emergency:{'en-IN':'Emergency! Help me immediately!','ta-IN':'அவசரம்! உடனே உதவுங்கள்!','hi-IN':'आपातकाल! तुरंत मदद करें!'}
+};
+(function(){ var pb=document.querySelectorAll('[data-ph]'); for(var i=0;i<pb.length;i++) pb[i].addEventListener('click',function(){ var k=this.getAttribute('data-ph'); speak(PH[k][A.lang]||PH[k]['en-IN']); }); })();
+
+/* Sign language cards — speak the word */
+(function(){ var sc=document.querySelectorAll('.sign-card'); for(var i=0;i<sc.length;i++) sc[i].addEventListener('click',function(){ speak(this.getAttribute('data-word')); toast('🤟','Speaking: '+this.getAttribute('data-word'),2000); }); })();
+
+/* ══ REMINDER ══ */
+function reqNotif(cb){ if(!('Notification' in window)){ cb&&cb(); return; } if(Notification.permission==='granted'){ cb&&cb(); return; } Notification.requestPermission().then(function(){ cb&&cb(); }); }
+document.getElementById('btn-rem').addEventListener('click',function(){
+  var med=document.getElementById('rem-med').value.trim();
+  var time=document.getElementById('rem-time').value;
+  if(!med||!time){ alert('Please enter medicine name and select a time.'); return; }
+  reqNotif(function(){
+    A.reminders.push({med:med,time:time});
+    document.getElementById('rem-med').value='';
+    document.getElementById('rem-time').value='';
+    schedRem(med,time); renderRem();
+    toast('💊','Reminder set: '+med+' at '+time,3500);
+  });
+});
+function schedRem(med,time){
+  function go(){
+    var now=new Date(), p=time.split(':'), tg=new Date();
+    tg.setHours(parseInt(p[0]),parseInt(p[1]),0,0);
+    if(tg<=now) tg.setDate(tg.getDate()+1);
+    var tid=setTimeout(function(){
+      if(Notification.permission==='granted') new Notification('💊 Medicine Reminder',{body:'Time to take: '+med,requireInteraction:true});
+      toast('💊','Time to take: '+med,6000);
+      var vm={'en-IN':'Reminder: time to take your medicine '+med,'ta-IN':med+' மருந்து எடுக்க வேண்டிய நேரம்','hi-IN':med+' दवाई लेने का समय हो गया'};
+      speak(vm[A.lang]||vm['en-IN']);
+      go(); /* reschedule next day */
+    },tg-now);
+    A.remTimers.push(tid);
+  }
+  go();
+}
+function renderRem(){
+  var h='';
+  for(var i=0;i<A.reminders.length;i++){
+    var idx=i;
+    h+='<div class="gc"><b>💊 '+A.reminders[i].med+'</b><small>⏰ Daily at '+A.reminders[i].time+'</small>'
+     +'<button class="del-btn" onclick="A.reminders.splice('+idx+',1);renderRem();">✕ Remove</button></div>';
+  }
+  document.getElementById('rem-list').innerHTML=h||'<p style="color:#7a8aaa;font-size:13px;">No reminders set yet.</p>';
+}
+
+/* ══ PROFILE & FAMILY ══ */
+document.getElementById('btn-sprof').addEventListener('click',function(){
+  var n=document.getElementById('pn').value.trim(), d=document.getElementById('pd').value;
+  if(!n||!d){ alert('Please enter name and select disability type.'); return; }
+  toast('✅','Profile saved: '+n,3000);
+});
+document.getElementById('btn-sfam').addEventListener('click',function(){
+  var n=document.getElementById('fn').value.trim(), p=document.getElementById('fp').value.trim(), r=document.getElementById('fr').value.trim();
+  if(!n||!p){ alert('Enter name and phone number.'); return; }
+  A.family.push({name:n,phone:p.replace(/\s/g,''),rel:r||'Family'});
+  document.getElementById('fn').value='';
+  document.getElementById('fp').value='';
+  document.getElementById('fr').value='';
+  renderFam(); renderEmgFam();
+  toast('📞',n+' added as emergency contact',3000);
+});
+function renderFam(){
+  var h='';
+  for(var i=0;i<A.family.length;i++){
+    var f=A.family[i],idx=i;
+    h+='<div class="gc"><b>👤 '+f.name+'</b><small>'+f.rel+' • '+f.phone+'</small>'
+     +'<a href="tel:'+f.phone+'" class="green-btn">📞 Call '+f.name+'</a>'
+     +'<button class="del-btn" onclick="A.family.splice('+idx+',1);renderFam();renderEmgFam();">✕ Remove</button></div>';
+  }
+  document.getElementById('fam-list').innerHTML=h||'<p style="color:#7a8aaa;font-size:13px;">No contacts added yet.</p>';
+}
+function renderEmgFam(){
+  var el=document.getElementById('emg-fam');
+  if(!el) return;
+  if(A.family.length===0){ el.innerHTML='<p style="color:#7a8aaa;font-size:13px;">No family contacts saved yet. Go to 👤 Profile to add them.</p>'; return; }
+  var h='';
+  for(var i=0;i<A.family.length;i++){
+    var f=A.family[i];
+    h+='<a href="tel:'+f.phone+'" class="abtn" style="text-decoration:none;margin:6px 0;">'
+     +'<span>📞</span><span>CALL '+f.name.toUpperCase()+' — '+f.rel.toUpperCase()+'</span></a>';
+  }
+  el.innerHTML=h;
+}
+
+
+/* ══ HEALTH TRACKER ══ */
+document.getElementById('btn-health').addEventListener('click',function(){
+  var bp=document.getElementById('h-bp').value.trim(), sg=document.getElementById('h-sg').value.trim();
+  var tp=document.getElementById('h-tp').value.trim(), ps=document.getElementById('h-ps').value.trim();
+  if(!bp&&!sg&&!tp&&!ps){ alert('Please enter at least one reading.'); return; }
+  if(bp) document.getElementById('hbp').textContent=bp;
+  if(sg) document.getElementById('hsg').textContent=sg;
+  if(tp) document.getElementById('htp').textContent=tp;
+  if(ps) document.getElementById('hps').textContent=ps;
+  document.getElementById('h-bp').value=''; document.getElementById('h-sg').value='';
+  document.getElementById('h-tp').value=''; document.getElementById('h-ps').value='';
+  toast('🩺','Health readings saved!',3000);
+});
+
+/* ══ CHATBOT ══ */
+var fab=document.getElementById('cfab'), panel=document.getElementById('cpanel');
+var cm=document.getElementById('cmsgs'), ci=document.getElementById('cin');
+fab.addEventListener('click',function(){
+  if(!panel.classList.contains('open')){ panel.style.display='flex'; setTimeout(function(){ panel.classList.add('open'); },10); if(cm.children.length===0) addBot('👋 Hi '+A.name+'! I am AccessBot.\n\nI can help you with:\n• Government schemes (UDID, ADIP, Ayushman)\n• Transport concessions for PwD\n• Jobs and training\n• Sign language resources\n• Hospitals & NGOs\n• How to use voice features\n\nTap a suggestion or type your question!'); setTimeout(function(){ ci.focus(); },350); }
+  else{ panel.classList.remove('open'); setTimeout(function(){ panel.style.display='none'; },300); }
+});
+document.getElementById('btn-cc').addEventListener('click',function(){ panel.classList.remove('open'); setTimeout(function(){ panel.style.display='none'; },300); });
+(function(){ var cc=document.querySelectorAll('.chip'); for(var i=0;i<cc.length;i++) cc[i].addEventListener('click',function(){ ci.value=this.getAttribute('data-q'); sendChat(); }); })();
+document.getElementById('csend').addEventListener('click',sendChat);
+ci.addEventListener('keydown',function(e){ if(e.key==='Enter') sendChat(); });
+function addBot(t){ var d=document.createElement('div'); d.className='msg bot'; d.style.whiteSpace='pre-wrap'; d.textContent=t; cm.appendChild(d); cm.scrollTop=cm.scrollHeight; }
+function addUsr(t){ var d=document.createElement('div'); d.className='msg usr'; d.textContent=t; cm.appendChild(d); cm.scrollTop=cm.scrollHeight; }
+function showTyp(){ var d=document.createElement('div'); d.className='msg bot typ'; d.id='tdot'; d.textContent='⏳ AccessBot is thinking...'; cm.appendChild(d); cm.scrollTop=cm.scrollHeight; }
+function hideTyp(){ var t=document.getElementById('tdot'); if(t) t.remove(); }
+function sendChat(){
+  var txt=ci.value.trim(); if(!txt) return;
+  addUsr(txt); ci.value=''; showTyp();
+  A.chatHist.push({role:'user',content:txt});
+  fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+    model:'claude-sonnet-4-20250514',max_tokens:1000,
+    system:'You are AccessBot inside "Access Unity" — a disability support platform for India. User: '+A.name+'. Language: '+A.lang+'. Help with: UDID card, ADIP scheme, NHFDC loans, Ayushman Bharat, Skill India, Railway Concession, PM Awas, Accessible India, transport concessions (bus, metro, air travel), Indian Sign Language (ISL), NGOs, hospitals, jobs (3% govt reservation for PwD), blood/eye/organ donation, emergency contacts, app features. Be warm, concise, use bullet points. If user writes Tamil reply in Tamil, if Hindi reply in Hindi.',
+    messages:A.chatHist
+  })})
+  .then(function(r){ return r.json(); })
+  .then(function(d){ hideTyp(); var rep=d.content&&d.content.length?d.content.map(function(b){ return b.text||''; }).join(''):offAns(txt.toLowerCase()); A.chatHist.push({role:'assistant',content:rep}); addBot(rep); })
+  .catch(function(){ hideTyp(); var rep=offAns(txt.toLowerCase()); A.chatHist.push({role:'assistant',content:rep}); addBot(rep); });
+}
+function offAns(q){
+  if(q.indexOf('udid')>-1||q.indexOf('disability card')>-1) return '🪪 UDID Card\n\n✅ Eligibility: 40%+ disability\n📋 Need: Disability cert, Aadhaar, photo\n🌐 swavlambancard.gov.in';
+  if(q.indexOf('adip')>-1||q.indexOf('device')>-1||q.indexOf('wheelchair')>-1) return '🦽 ADIP Scheme\n\n✅ Income below ₹20,000 + disability cert\n📦 Free: Wheelchairs, hearing aids, limbs, braille\n🌐 socialjustice.gov.in';
+  if(q.indexOf('transport')>-1||q.indexOf('bus')>-1||q.indexOf('train')>-1||q.indexOf('railway')>-1) return '🚌 Transport for PwD\n\n• Railways: up to 75% fare discount\n• TN State Bus: free travel for 40%+ disability\n• Metro: lifts, ramps, priority seats at all stations\n• Airlines: free wheelchair assistance mandatory\n• Ola/Uber: accessible cabs in select cities\n\nTap 🚌 Transport in the nav for links!';
+  if(q.indexOf('sign')>-1||q.indexOf('isl')>-1||q.indexOf('deaf')>-1) return '🤟 Indian Sign Language\n\n• Tap 🤟 Sign Lang in the nav\n• Tap any sign card to hear the word\n• ISLRTC — official ISL video dictionary\n• islrtc.nic.in — free learning resources\n\nISL has 6000+ signs in the official dictionary!';
+  if(q.indexOf('job')>-1||q.indexOf('employ')>-1||q.indexOf('work')>-1) return '💼 Jobs for PwD\n\n• 3% govt jobs reserved for PwD\n• ncs.gov.in — official job portal\n• enableindia.org — specialised matching\n• Skill India — free training\n• NHFDC — self-employment loans';
+  if(q.indexOf('scheme')>-1||q.indexOf('government')>-1||q.indexOf('benefit')>-1) return '🏛 Top Schemes:\n\n1. UDID Card\n2. ADIP — free devices\n3. NHFDC — business loan\n4. Scholarship — education\n5. Skill India — training\n6. Ayushman — healthcare\n7. PM Awas — housing\n8. Railway Concession';
+  if(q.indexOf('mood')>-1||q.indexOf('feel')>-1) return '😊 Mood Tracker:\n\nTap 😊 Mood in nav → tap how you feel → Save.\n14-day history is tracked.\nHelps caregivers understand your wellbeing!';
+  if(q.indexOf('health')>-1||q.indexOf('blood')>-1||q.indexOf('sugar')>-1) return '🩺 Health Log:\n\nTap 🩺 Health in nav.\nEnter BP, blood sugar, temperature or pulse.\nSave to track readings over time!';
+  if(q.indexOf('remind')>-1||q.indexOf('medicine')>-1) return '⏰ Medicine Reminder:\n\nTap ⏰ Reminder → enter medicine + time → Save.\nYou get a notification + voice alert daily at that time!';
+  return '🤖 Ask me about:\n• UDID card, ADIP scheme, Ayushman Bharat\n• Transport concessions\n• Sign language (ISL)\n• Jobs for PwD\n• Hospitals & NGOs\n• Voice features & reminders';
+}
+</script>
+</body>
+</html>
